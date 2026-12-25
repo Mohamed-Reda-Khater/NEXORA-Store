@@ -34,15 +34,15 @@ const TABS = [
         <p class="mt-2 text-[13px] text-ink/50">{{ '{count} orders in total.' | t: { count: total() } }}</p>
       </div>
 
-      <form (submit)="search($event)" class="flex items-center gap-2">
+      <form (submit)="search($event)" class="flex w-full min-w-0 items-center gap-2 sm:w-auto">
         <input
           type="search"
-          class="admin-input w-64"
+          class="admin-input w-full min-w-0 sm:w-64"
           [attr.placeholder]="'Order number, customer name or email' | t"
           [formControl]="searchControl"
           [attr.aria-label]="'Search orders' | t"
         />
-        <button type="submit" class="btn-outline btn-sm">{{ ('Search' | t) }}</button>
+        <button type="submit" class="btn-outline btn-sm shrink-0">{{ ('Search' | t) }}</button>
       </form>
     </div>
 
