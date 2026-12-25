@@ -30,7 +30,7 @@ import { FmtDatePipe } from '../../core/i18n/fmt-date.pipe';
       } @else if (order(); as item) {
         <div class="mt-4 flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h1 class="mt-6 font-display text-[28px] font-medium leading-tight">Order {{ item.orderNumber }}</h1>
+            <h1 class="mt-6 font-display text-[28px] font-medium leading-tight">{{ ('Order' | t) }} {{ item.orderNumber }}</h1>
             <p class="mt-1 text-[14px] text-muted">
               {{ 'Placed' | t }} {{ item.placedAt | fmtDate: 'dayTime' }}
             </p>
