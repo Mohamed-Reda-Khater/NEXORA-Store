@@ -23,6 +23,9 @@ let sdkClient = null;
 let injectedClient = null;
 
 function configured() {
+  // Keys alone are not enough: the store ships cash on delivery only, so card
+  // stays hidden until the owner turns it on deliberately with STRIPE_ENABLED=true.
+  if (String(process.env.STRIPE_ENABLED || '').toLowerCase() !== 'true') return false;
   return Boolean(env.stripeSecretKey && env.stripeSecretKey.trim());
 }
 
