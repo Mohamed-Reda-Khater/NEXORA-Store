@@ -1160,6 +1160,8 @@ async function main() {
   });
 
   await test('a card order opens a Stripe Checkout Session and stays unpaid', async () => {
+    // Card stays off until the owner opts in, so the test opts in explicitly.
+    process.env.STRIPE_ENABLED = 'true';
     env.stripeSecretKey = 'sk_test_mock';
     env.stripeWebhookSecret = 'whsec_mock';
     env.stripeCurrency = 'egp';
@@ -1190,6 +1192,7 @@ async function main() {
 
     const after = await api('GET', `/products/${ctx.product.slug}`);
     assert.equal(after.data.product.stock, before.data.product.stock - 1, 'stock is reserved while Stripe is open');
+    delete process.env.STRIPE_ENABLED;
   });
 
   await test('the Checkout Session is built from the order, in EGP', async () => {
