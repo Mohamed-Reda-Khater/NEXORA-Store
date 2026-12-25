@@ -55,7 +55,7 @@ import { NumPipe, ProductNamePipe } from '../../core/i18n/catalogue.pipes';
 
           @for (item of cart()!.items; track item.product._id) {
             <div class="grid grid-cols-[1fr_auto] items-center gap-4 border-b border-line py-5 sm:grid-cols-[2.4fr_1fr_1fr_1fr_auto] sm:px-6">
-              <div class="flex items-center gap-4">
+              <div class="flex min-w-0 items-center gap-4">
                 <a
                   [routerLink]="['/products', item.product.slug]"
                   class="h-[54px] w-[54px] shrink-0 overflow-hidden rounded-[4px] bg-cream p-1"
