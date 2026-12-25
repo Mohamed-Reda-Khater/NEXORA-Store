@@ -622,3 +622,17 @@
 [dir="rtl"] .admin-num {
   text-align: left;
 }
+
+/* Small screens: the admin tables keep readable columns and scroll inside their
+   card instead of squeezing names into two characters and stretching the page. */
+@media (max-width: 767px) {
+  .admin-table {
+    min-width: 620px;
+  }
+  .admin-table :where(th, td) {
+    white-space: nowrap;
+  }
+  .admin-table td :where(p) {
+    white-space: normal;
+  }
+}
