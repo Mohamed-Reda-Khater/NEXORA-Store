@@ -2,6 +2,15 @@
 
 A small, complete e-commerce store: an Angular storefront, an admin dashboard, and a Node/Express API on MongoDB. Bilingual (English and Arabic, with real right-to-left layout), cash on delivery, no build-time magic — clone it, point it at a database, and it runs.
 
+## Live demo
+
+- **Store:** [nexora-store-gilt.vercel.app](https://nexora-store-gilt.vercel.app)
+- **API:** [nexora-api-83ch.onrender.com](https://nexora-api-83ch.onrender.com) — health check at [api/health](https://nexora-api-83ch.onrender.com/api/health)
+
+Sign in with Google, or create an account with your email and enter the 6-digit code it sends you. The admin dashboard is at [`/admin/overview`](https://nexora-store-gilt.vercel.app/admin/overview) and needs an account with the admin role; this repository ships no seeded login (see [Admin notes](#admin-notes)).
+
+Both hosts are on free tiers, so the first request after a quiet spell can take up to a minute while the API wakes up.
+
 ![Storefront, English](docs/screenshots/shop-en.png)
 ![Storefront, Arabic](docs/screenshots/shop-ar.png)
 
