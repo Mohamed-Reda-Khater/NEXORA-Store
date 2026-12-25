@@ -1192,7 +1192,6 @@ async function main() {
 
     const after = await api('GET', `/products/${ctx.product.slug}`);
     assert.equal(after.data.product.stock, before.data.product.stock - 1, 'stock is reserved while Stripe is open');
-    delete process.env.STRIPE_ENABLED;
   });
 
   await test('the Checkout Session is built from the order, in EGP', async () => {
