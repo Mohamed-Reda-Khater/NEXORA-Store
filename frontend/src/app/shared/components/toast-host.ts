@@ -6,7 +6,7 @@ import { TPipe } from '../../core/i18n/t.pipe';
   selector: 'app-toast-host',
   imports: [TPipe],
   template: `
-    <div class="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex flex-col items-center gap-2 px-4 sm:bottom-6">
+    <div class="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex w-full flex-col items-center gap-2 overflow-hidden px-4 sm:bottom-6">
       @for (toast of toasts(); track toast.id) {
         <div
           class="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-lg border px-4 py-3 text-sm shadow-sm"
@@ -21,7 +21,7 @@ import { TPipe } from '../../core/i18n/t.pipe';
           [class.text-ink]="toast.kind === 'info'"
           role="status"
         >
-          <span class="flex-1">{{ toast.message }}</span>
+          <span class="min-w-0 flex-1 break-words">{{ toast.message }}</span>
           <button
             type="button"
             class="text-current opacity-60 hover:opacity-100"
