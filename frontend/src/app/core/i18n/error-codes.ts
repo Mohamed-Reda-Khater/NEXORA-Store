@@ -18,7 +18,7 @@ export const ERROR_CODE_MESSAGES: Record<string, string> = {
   GOOGLE_NO_EMAIL: 'Google did not share an email address for that account.',
   GOOGLE_EMAIL_UNVERIFIED: 'That Google email is not verified, so it cannot be used.',
   TOO_MANY_REQUESTS: 'Too many attempts. Please wait a moment and try again.',
-  MAIL_SEND_FAILED: 'We could not send the email. Please try again in a moment.',
+  MAIL_SEND_FAILED: 'Email sign-up is temporarily unavailable. Use "Continue with Google" to create your account.',
   CURRENT_PASSWORD_INCORRECT: 'Your current password is incorrect',
   CURRENT_PASSWORD_REQUIRED: 'Enter your current password',
   STRIPE_NOT_CONFIGURED: 'Card payments are not available right now.',
