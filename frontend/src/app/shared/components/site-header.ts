@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, inject, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, effect, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Category } from '../../core/models/product.model';
@@ -158,42 +158,128 @@ import { LangSwitch } from './lang-switch';
       </div>
 
       @if (menuOpen()) {
-        <div class="border-t border-line bg-white lg:hidden">
-          <div class="container-page space-y-4 py-4">
-            <form (submit)="search($event)">
-              <label class="sr-only" for="mobile-search">{{ ('Search products' | t) }}</label>
-              <input
-                id="mobile-search"
-                type="search"
-                class="input"
-                [attr.placeholder]="'What are you looking for?' | t"
-                [formControl]="searchControl"
-              />
-            </form>
-            <div class="grid gap-1">
-              <a routerLink="/" class="px-2 py-2 text-[16px] hover:bg-cream" (click)="closeMenu()">{{ ('Home' | t) }}</a>
-              <a routerLink="/products" class="px-2 py-2 text-[16px] hover:bg-cream" (click)="closeMenu()">{{ ('Shop' | t) }}</a>
-              @for (category of categoryList(); track category._id) {
-                <a
-                  [routerLink]="['/products']"
-                  [queryParams]="{ category: category.slug }"
-                  class="px-2 py-2 ps-6 text-[16px] text-muted hover:bg-cream"
-                  (click)="closeMenu()"
-                  >{{ category | categoryName }}</a
-                >
-              }
-              <a routerLink="/orders" class="px-2 py-2 text-[16px] hover:bg-cream" (click)="closeMenu()">{{ ('Orders' | t) }}</a>
-              <a routerLink="/contact" class="px-2 py-2 text-[16px] hover:bg-cream" (click)="closeMenu()">{{ ('Contact' | t) }}</a>
-              <a routerLink="/about" class="px-2 py-2 text-[16px] hover:bg-cream" (click)="closeMenu()">{{ ('About' | t) }}</a>
-              <div class="px-2 py-2">
-                <app-lang-switch class="lang-switch--light" />
+        <div class="fixed inset-0 z-50 lg:hidden">
+          <div class="absolute inset-0 bg-ink/40" (click)="closeMenu()" aria-hidden="true"></div>
+          <aside
+            class="absolute inset-y-0 start-0 flex w-[86%] max-w-[360px] flex-col bg-white shadow-2xl"
+            role="dialog"
+            aria-modal="true"
+            [attr.aria-label]="'Menu' | t"
+          >
+            <div class="flex h-16 shrink-0 items-center justify-between border-b border-line px-4">
+              <span class="font-display text-[20px] font-bold leading-none">NEXORA</span>
+              <button
+                type="button"
+                class="flex h-10 w-10 items-center justify-center rounded-[4px] text-ink hover:bg-cream"
+                (click)="closeMenu()"
+                [attr.aria-label]="'Close menu' | t"
+              >
+                <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M6 6l12 12M18 6L6 18" stroke-linecap="round" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto px-4 pb-8 pt-4">
+              <form (submit)="search($event)" class="mb-4">
+                <label class="sr-only" for="mobile-search">{{ ('Search products' | t) }}</label>
+                <input
+                  id="mobile-search"
+                  type="search"
+                  class="input"
+                  [attr.placeholder]="'What are you looking for?' | t"
+                  [formControl]="searchControl"
+                />
+              </form>
+
+              <nav class="grid gap-0.5" [attr.aria-label]="'Menu' | t">
+              <a
+                routerLink="/"
+                routerLinkActive="bg-cream font-medium text-tangerine"
+                [routerLinkActiveOptions]="{ exact: true }"
+                class="flex items-center gap-3 rounded-[4px] px-3 py-2.5 text-[15px] text-ink hover:bg-cream"
+                (click)="closeMenu()"
+              >
+                <svg viewBox="0 0 24 24" class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z" stroke-linejoin="round" /></svg>
+                <span>{{ ('Home' | t) }}</span>
+              </a>
+              <a
+                routerLink="/products"
+                routerLinkActive="bg-cream font-medium text-tangerine"
+                [routerLinkActiveOptions]="{ exact: true }"
+                class="flex items-center gap-3 rounded-[4px] px-3 py-2.5 text-[15px] text-ink hover:bg-cream"
+                (click)="closeMenu()"
+              >
+                <svg viewBox="0 0 24 24" class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8h16l-1.2 11.2a1 1 0 0 1-1 .8H6.2a1 1 0 0 1-1-.8z" stroke-linejoin="round" /><path d="M9 8V6a3 3 0 0 1 6 0v2" stroke-linecap="round" /></svg>
+                <span>{{ ('Shop' | t) }}</span>
+              </a>
+              <a
+                routerLink="/orders"
+                routerLinkActive="bg-cream font-medium text-tangerine"
+                [routerLinkActiveOptions]="{ exact: true }"
+                class="flex items-center gap-3 rounded-[4px] px-3 py-2.5 text-[15px] text-ink hover:bg-cream"
+                (click)="closeMenu()"
+              >
+                <svg viewBox="0 0 24 24" class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 3h10a1 1 0 0 1 1 1v17l-3-2-3 2-3-2-3 2V4a1 1 0 0 1 1-1z" stroke-linejoin="round" /><path d="M9 8h6M9 12h6" stroke-linecap="round" /></svg>
+                <span>{{ ('Orders' | t) }}</span>
+              </a>
+              <a
+                routerLink="/wishlist"
+                routerLinkActive="bg-cream font-medium text-tangerine"
+                [routerLinkActiveOptions]="{ exact: true }"
+                class="flex items-center gap-3 rounded-[4px] px-3 py-2.5 text-[15px] text-ink hover:bg-cream"
+                (click)="closeMenu()"
+              >
+                <svg viewBox="0 0 24 24" class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 20s-7-4.4-7-9.2A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.8C19 15.6 12 20 12 20z" stroke-linejoin="round" /></svg>
+                <span>{{ ('Wishlist' | t) }}</span>
+              </a>
+              <a
+                routerLink="/contact"
+                routerLinkActive="bg-cream font-medium text-tangerine"
+                [routerLinkActiveOptions]="{ exact: true }"
+                class="flex items-center gap-3 rounded-[4px] px-3 py-2.5 text-[15px] text-ink hover:bg-cream"
+                (click)="closeMenu()"
+              >
+                <svg viewBox="0 0 24 24" class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z" stroke-linejoin="round" /><path d="M3.5 7.5L12 13l8.5-5.5" stroke-linecap="round" /></svg>
+                <span>{{ ('Contact' | t) }}</span>
+              </a>
+              <a
+                routerLink="/about"
+                routerLinkActive="bg-cream font-medium text-tangerine"
+                [routerLinkActiveOptions]="{ exact: true }"
+                class="flex items-center gap-3 rounded-[4px] px-3 py-2.5 text-[15px] text-ink hover:bg-cream"
+                (click)="closeMenu()"
+              >
+                <svg viewBox="0 0 24 24" class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 11v5M12 8.2v.1" stroke-linecap="round" /></svg>
+                <span>{{ ('About' | t) }}</span>
+              </a>
+              </nav>
+
+              <p class="mb-2 mt-5 px-3 text-[11px] font-medium uppercase tracking-[0.18em] text-ink/40">{{ ('Categories' | t) }}</p>
+              <nav class="grid gap-0.5" [attr.aria-label]="'Categories' | t">
+                @for (category of categoryList(); track category._id) {
+                  <a
+                    [routerLink]="['/products']"
+                    [queryParams]="{ category: category.slug }"
+                    class="rounded-[4px] px-3 py-2 text-[14px] text-muted hover:bg-cream hover:text-ink"
+                    (click)="closeMenu()"
+                    >{{ category | categoryName }}</a
+                  >
+                }
+              </nav>
+
+              <div class="mt-5 border-t border-line pt-4">
+                <app-lang-switch />
               </div>
+
               @if (!auth.isLoggedIn()) {
-                <a routerLink="/login" class="px-2 py-2 text-[16px] hover:bg-cream" (click)="closeMenu()">{{ ('Sign In' | t) }}</a>
-                <a routerLink="/register" class="px-2 py-2 text-[16px] hover:bg-cream" (click)="closeMenu()">{{ ('Sign Up' | t) }}</a>
+                <div class="mt-5 grid gap-2">
+                  <a routerLink="/register" class="btn-primary w-full text-center" (click)="closeMenu()">{{ ('Sign Up' | t) }}</a>
+                  <a routerLink="/login" class="btn-outline w-full text-center" (click)="closeMenu()">{{ ('Sign In' | t) }}</a>
+                </div>
               }
             </div>
-          </div>
+          </aside>
         </div>
       }
     </header>
@@ -231,10 +317,19 @@ export class SiteHeader {
   @HostListener('document:keydown.escape')
   protected onEscape(): void {
     if (this.accountOpen()) this.accountOpen.set(false);
+    if (this.menuOpen()) this.menuOpen.set(false);
   }
   protected readonly searchControl = new FormControl('', { nonNullable: true });
 
   constructor() {
+    // Keep the page behind the drawer still while it is open.
+    effect(() => {
+      document.body.style.overflow = this.menuOpen() ? 'hidden' : '';
+    });
+    // A route change always leaves the drawer closed.
+    this.router.events.subscribe(() => {
+      if (this.menuOpen()) this.closeMenu();
+    });
     this.categoryService.list().subscribe({
       next: (response) => this.categoryList.set(response.items),
       error: () => undefined,
