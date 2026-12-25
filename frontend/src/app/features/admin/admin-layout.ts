@@ -21,12 +21,12 @@ import { LangSwitch } from '../../shared/components/lang-switch';
             <p class="mt-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-cream/40">{{ ('Admin' | t) }}</p>
           </div>
 
-          <nav class="flex-1 space-y-1 px-3 py-4">
+          <nav class="flex-1 space-y-1 px-3 py-4 text-cream/65">
             @for (item of nav; track item.path) {
               <a
                 [routerLink]="item.path"
                 routerLinkActive="bg-cream text-ink shadow-[inset_2px_0_0_#db4444]"
-                class="flex items-center justify-between rounded-[3px] px-3 py-2.5 text-[13px] font-medium text-cream/65 transition-colors hover:bg-cream/10 hover:text-cream"
+                class="flex items-center justify-between rounded-[3px] px-3 py-2.5 text-[13px] font-medium transition-colors hover:bg-cream/10 hover:text-cream"
               >
                 <span>{{ item.label | t }}</span>
               </a>
@@ -48,25 +48,25 @@ import { LangSwitch } from '../../shared/components/lang-switch';
 
         <div class="min-w-0 flex-1">
           <header class="border-b-2 border-ink bg-cream">
-            <div class="flex items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
-              <a routerLink="/" class="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink/60 hover:text-ink">
+            <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-8">
+              <a routerLink="/" class="min-w-0 text-[11px] font-semibold uppercase tracking-[0.16em] text-ink/60 hover:text-ink">
                 {{ ('← Back to store' | t) }}
               </a>
-              <div class="flex items-center gap-3 text-sm">
+              <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                 <app-lang-switch class="lang-switch--light" />
-                <span class="hidden text-ink/60 sm:inline">{{ auth.user()?.email }}</span>
-                <button type="button" class="text-[11px] font-semibold uppercase tracking-[0.16em] text-tangerine hover:underline" (click)="signOut()">
+                <span class="hidden truncate text-ink/60 sm:inline">{{ auth.user()?.email }}</span>
+                <button type="button" class="shrink-0 text-[11px] font-semibold uppercase tracking-[0.16em] text-tangerine hover:underline" (click)="signOut()">
                   {{ ('Sign out' | t) }}
                 </button>
               </div>
             </div>
 
-            <nav class="flex gap-1 overflow-x-auto border-t border-ink/10 px-2 py-2 lg:hidden">
+            <nav class="flex gap-1 overflow-x-auto border-t border-ink/10 px-2 py-2 text-ink/60 lg:hidden">
               @for (item of nav; track item.path) {
                 <a
                   [routerLink]="item.path"
                   routerLinkActive="bg-ink text-cream"
-                  class="whitespace-nowrap rounded-sm px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink/60"
+                  class="whitespace-nowrap rounded-sm px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider"
                   >{{ item.label | t }}</a
                 >
               }
