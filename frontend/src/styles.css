@@ -626,6 +626,11 @@
 /* Small screens: the admin tables keep readable columns and scroll inside their
    card instead of squeezing names into two characters and stretching the page. */
 @media (max-width: 767px) {
+  /* Cards that hold a table or a chart scroll inside themselves rather than
+     stretching the page sideways. */
+  .admin-card {
+    overflow-x: auto;
+  }
   .admin-table {
     min-width: 620px;
   }
