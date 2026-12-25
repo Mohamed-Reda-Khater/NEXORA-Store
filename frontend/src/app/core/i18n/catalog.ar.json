@@ -674,5 +674,7 @@
   "That password is not correct": "كلمة المرور مش صحيحة",
   "The account could not be deleted. Please try again.": "الحساب ماتحذفش. جرّب تاني.",
   "Previous slide": "السابق",
-  "Next slide": "التالي"
+  "Next slide": "التالي",
+  "Menu": "القائمة",
+  "Close menu": "إغلاق القائمة"
 }
