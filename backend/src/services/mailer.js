@@ -41,6 +41,11 @@ function smtpTransport() {
     port: env.smtpPort,
     secure: env.smtpSecure,
     auth: { user: env.smtpUser, pass: env.smtpPass },
+    // Fail fast: a host that never answers must not leave the visitor staring
+    // at "Creating account…". Six seconds to connect, ten overall.
+    connectionTimeout: 6000,
+    greetingTimeout: 6000,
+    socketTimeout: 8000,
   });
   return transport;
 }
@@ -62,7 +67,7 @@ async function send({ to, subject, text, html, replyTo }) {
     throw new Error(`Unknown MAIL_MODE "${env.mailMode}". Use "console" or "smtp".`);
   }
 
-  const info = await smtpTransport().sendMail({
+  const sendOnce = smtpTransport().sendMail({
     from: env.mailFrom,
     to,
     // A visitor's contact message sets this to their own address, so replying
@@ -72,6 +77,13 @@ async function send({ to, subject, text, html, replyTo }) {
     text,
     html: html || undefined,
   });
+  // Backstop for a socket that hangs without firing its own timeout.
+  const info = await Promise.race([
+    sendOnce,
+    new Promise((_, reject) =>
+      setTimeout(() => reject(new Error('SMTP send timed out after 10s')), 10000).unref?.()
+    ),
+  ]);
   remember({ to, subject, text, replyTo: replyTo || '' });
   return { mode: 'smtp', delivered: true, messageId: info.messageId };
 }
