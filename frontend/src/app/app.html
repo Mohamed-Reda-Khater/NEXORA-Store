@@ -1,0 +1,13 @@
+@if (!isChromeless()) {
+  <app-site-header />
+}
+
+<main class="min-h-[70vh]">
+  <router-outlet />
+</main>
+
+@if (!isChromeless()) {
+  <app-site-footer />
+}
+
+<app-toast-host />

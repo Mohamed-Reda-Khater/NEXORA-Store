@@ -1,0 +1,10 @@
+node_modules/
+.env
+npm-debug.log*
+
+# Uploaded images stay local; the seeded product photography is committed so the
+# demo catalogue works straight after a clone.
+uploads/*
+!uploads/.gitkeep
+!uploads/products/
+!uploads/products/**

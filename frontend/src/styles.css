@@ -1,0 +1,624 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Poppins";
+  src: url("/fonts/poppins-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("/fonts/poppins-500.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("/fonts/poppins-600.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("/fonts/poppins-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+  font-style: normal;
+}
+
+/* Arabic copy uses IBM Plex Sans Arabic; Poppins has no Arabic glyphs. */
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/fonts/plex-ar-1.woff2) format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/fonts/plex-ar-2.woff2) format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/fonts/plex-ar-3.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/fonts/plex-ar-4.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(/fonts/plex-ar-5.woff2) format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(/fonts/plex-ar-6.woff2) format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(/fonts/plex-ar-7.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(/fonts/plex-ar-8.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(/fonts/plex-ar-9.woff2) format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(/fonts/plex-ar-10.woff2) format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(/fonts/plex-ar-11.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(/fonts/plex-ar-12.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(/fonts/plex-ar-13.woff2) format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(/fonts/plex-ar-14.woff2) format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(/fonts/plex-ar-15.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(/fonts/plex-ar-16.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+
+/* Palette and type sampled from the Figma file (see docs/figma-spec.md).
+   Token names are kept from the previous theme so existing markup keeps working. */
+@theme {
+  --color-ink: #000000;
+  --color-paper: #ffffff;
+  --color-cream: #f5f5f5;
+  --color-sand: #e5e5e5;
+  --color-forest: #000000;
+  --color-forest-dark: #000000;
+  --color-tangerine: #db4444;
+  --color-tangerine-dark: #c13c3c;
+  --color-saffron: #ffad33;
+  --color-line: #e5e5e5;
+  --color-muted: #7d7d7d;
+  --color-stock: #00a05a;
+
+  --font-sans: "Poppins", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Poppins", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+    font-size: 16px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-semibold tracking-[-0.01em];
+  }
+
+  ::selection {
+    @apply bg-tangerine text-white;
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-[1170px] px-4 sm:px-6;
+  }
+
+  /* Figma section eyebrow: red square + 16/500 red label, sentence case. */
+  .eyebrow {
+    @apply inline-flex items-center gap-4 text-[16px] font-medium text-tangerine;
+  }
+  .eyebrow::before {
+    content: "";
+    @apply block h-[40px] w-[20px] shrink-0 rounded-[4px] bg-tangerine;
+  }
+
+  .display {
+    @apply font-display text-[32px] font-semibold leading-[1.15] tracking-[-0.01em] sm:text-[40px] lg:text-[48px];
+  }
+
+  .section-title {
+    @apply font-display text-[26px] font-semibold leading-[1.2] tracking-[-0.01em] sm:text-[32px] lg:text-[36px];
+  }
+
+  .btn-primary {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-[4px] bg-ink px-12 py-4 text-[16px] font-medium text-white transition-colors hover:bg-black/80 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-accent {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-[4px] bg-tangerine px-12 py-4 text-[16px] font-medium text-white transition-colors hover:bg-tangerine-dark disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-outline {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-[4px] border border-black/40 bg-transparent px-12 py-4 text-[16px] font-medium text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-ghost {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-[4px] px-3 py-2 text-[14px] font-medium text-ink/70 transition-colors hover:bg-ink/5 hover:text-ink disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-danger {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-[4px] border border-tangerine px-6 py-3 text-[16px] font-medium text-tangerine transition-colors hover:bg-tangerine hover:text-white disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-sm {
+    @apply px-6 py-3 text-[14px];
+  }
+
+  .input {
+    @apply w-full rounded-[4px] bg-cream px-4 py-3.5 text-[16px] text-ink placeholder:text-ink/40 focus:bg-white focus:outline-none focus:ring-1 focus:ring-tangerine;
+  }
+
+  .input-line {
+    @apply w-full border-0 border-b border-black/40 bg-transparent px-0 py-2 text-[16px] text-ink placeholder:text-ink/40 focus:border-tangerine focus:outline-none focus:ring-0;
+  }
+
+  .label {
+    @apply mb-2 block text-[16px] font-normal text-muted;
+  }
+
+  .field-error {
+    @apply mt-1 text-[13px] text-tangerine;
+  }
+
+  .card {
+    @apply rounded-[4px] border border-line bg-white;
+  }
+
+  .badge {
+    @apply inline-flex items-center rounded-[4px] px-2.5 py-1 text-[12px] font-normal ring-1 ring-inset;
+  }
+
+  .nav-link {
+    @apply text-[16px] font-normal text-ink transition-colors hover:text-tangerine;
+  }
+
+  .link {
+    @apply text-tangerine underline-offset-4 hover:underline;
+  }
+
+  .table-base {
+    @apply w-full border-collapse text-left text-[16px];
+  }
+
+  .table-base th {
+    @apply bg-cream px-4 py-4 text-[16px] font-medium text-ink;
+  }
+
+  .table-base td {
+    @apply border-b border-line px-4 py-4 align-middle text-ink;
+  }
+
+  /* Figma product tile: grey image area, black bar slides up on hover. */
+  .tile {
+    @apply relative overflow-hidden rounded-[4px] bg-cream;
+  }
+
+  .price {
+    @apply text-[16px] font-medium text-tangerine;
+  }
+
+  .price-was {
+    @apply text-[16px] font-medium text-muted line-through;
+  }
+
+  /* Admin dashboard: same palette as the store, tighter type scale and more air. */
+  .admin-eyebrow {
+    @apply text-[11px] font-semibold uppercase tracking-[0.18em] text-ink/45;
+  }
+
+  .admin-title {
+    @apply font-display text-[28px] font-semibold leading-[1.1] tracking-[-0.02em] sm:text-[32px];
+  }
+
+  .admin-card {
+    @apply rounded-[6px] border border-line bg-white;
+  }
+
+  .admin-card-head {
+    @apply flex flex-wrap items-center justify-between gap-3 border-b border-line px-6 py-4;
+  }
+
+  .admin-card-title {
+    @apply font-display text-[17px] font-semibold tracking-[-0.01em];
+  }
+
+  .admin-link {
+    @apply text-[11px] font-semibold uppercase tracking-[0.14em] text-ink/45 transition-colors hover:text-tangerine;
+  }
+
+  .admin-table {
+    @apply w-full border-collapse text-left text-[14px];
+  }
+
+  .admin-table th {
+    @apply border-b border-line bg-white px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink/45;
+  }
+
+  .admin-table td {
+    @apply border-b border-line/70 px-6 py-3.5 align-middle;
+  }
+
+  .admin-table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+
+  .admin-table tbody tr {
+    @apply transition-colors hover:bg-cream/60;
+  }
+
+  .admin-input {
+    @apply w-full rounded-[4px] border border-line bg-white px-3.5 py-2.5 text-[14px] text-ink placeholder:text-ink/35 focus:border-ink focus:outline-none;
+  }
+
+  .admin-num {
+    @apply text-right font-display text-[15px] font-semibold tabular-nums;
+  }
+
+
+  /* ---- Language switch ---- */
+  .lang-switch {
+    @apply inline-flex items-center gap-0.5 rounded-full bg-white/10 p-0.5;
+  }
+  .lang-switch__option {
+    @apply cursor-pointer rounded-full px-2.5 py-1 text-[12px] font-medium text-white/70 transition-colors hover:text-white;
+  }
+  .lang-switch__option.is-active {
+    @apply bg-white text-ink;
+  }
+  .lang-switch--light {
+    @apply bg-cream;
+  }
+  .lang-switch--light .lang-switch__option {
+    @apply text-ink/55 hover:text-ink;
+  }
+  .lang-switch--light .lang-switch__option.is-active {
+    @apply bg-ink text-white;
+  }
+
+  /* ---- Filter panel ---- */
+  .filter-panel {
+    @apply overflow-hidden rounded-[4px] border border-line bg-white;
+  }
+  .filter-panel__head {
+    @apply flex items-center justify-between gap-3 border-b border-line px-5 py-5;
+  }
+  .filter-panel__title {
+    @apply text-start font-display text-[17px] font-semibold tracking-[-0.01em];
+  }
+  .filter-panel__clear {
+    @apply cursor-pointer text-[12px] font-medium text-tangerine underline underline-offset-4 hover:text-tangerine-dark;
+  }
+  .filter-group {
+    @apply border-b border-line px-5 py-5;
+  }
+  .filter-group:last-child {
+    @apply border-b-0;
+  }
+  .filter-group__title {
+    @apply mb-2.5 block text-start text-[11px] font-semibold uppercase tracking-[0.16em] text-ink/45;
+  }
+  .filter-option {
+    @apply flex w-full cursor-pointer items-center gap-2.5 rounded-[4px] px-2.5 py-2.5 text-start text-[15px] text-ink/70 transition-colors hover:bg-cream hover:text-ink;
+  }
+  .filter-option.is-active {
+    @apply bg-cream font-medium text-ink;
+  }
+  .filter-option__mark {
+    @apply flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[3px] border border-ink/20 text-transparent transition-colors;
+  }
+  .filter-option.is-active .filter-option__mark {
+    @apply border-ink bg-ink text-white;
+  }
+  .filter-option__label {
+    @apply flex-1 truncate;
+  }
+  .filter-option__count {
+    @apply text-[12px] tabular-nums text-ink/40;
+  }
+  .filter-range__readout {
+    @apply mb-3 text-[13px] font-medium text-ink/70;
+  }
+  .filter-count {
+    @apply flex h-5 min-w-5 items-center justify-center rounded-full bg-ink px-1 text-[11px] font-semibold text-white;
+  }
+
+  /* Dual range: two inputs stacked, only the thumbs take pointer events. */
+  .range-dual {
+    @apply relative h-7;
+  }
+  .range-dual__track,
+  .range-dual__fill {
+    @apply absolute top-1/2 h-[3px] -translate-y-1/2 rounded-full;
+  }
+  .range-dual__track {
+    @apply inset-x-0 bg-line;
+  }
+  .range-dual__fill {
+    @apply bg-ink;
+  }
+  .range-dual input[type="range"] {
+    @apply absolute inset-x-0 top-1/2 m-0 w-full -translate-y-1/2 appearance-none bg-transparent;
+    height: 18px;
+    pointer-events: none;
+  }
+  .range-dual input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    pointer-events: auto;
+    height: 16px;
+    width: 16px;
+    border-radius: 999px;
+    border: 2px solid #000;
+    background: #fff;
+    cursor: pointer;
+  }
+  .range-dual input[type="range"]::-moz-range-thumb {
+    pointer-events: auto;
+    height: 16px;
+    width: 16px;
+    border-radius: 999px;
+    border: 2px solid #000;
+    background: #fff;
+    cursor: pointer;
+  }
+  .range-dual input[type="range"]:focus-visible::-webkit-slider-thumb {
+    outline: 2px solid #db4444;
+    outline-offset: 2px;
+  }
+
+
+  /* ---- One-time code input ---- */
+  .otp-input {
+    @apply w-full rounded-[4px] border border-line bg-white px-4 py-4 text-center font-display text-[26px] font-semibold text-ink placeholder:text-ink/20 focus:border-ink focus:outline-none;
+    letter-spacing: 0.4em;
+    direction: ltr;
+  }
+
+  /* ---- Shop toolbar: count and sort, aligned with the panel ---- */
+  .shop-toolbar {
+    @apply mt-6 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4;
+  }
+  .shop-toolbar__count {
+    @apply text-[14px] text-ink/60;
+  }
+  .shop-toolbar__number {
+    @apply font-medium text-ink;
+  }
+  .shop-toolbar__term {
+    @apply text-ink/45;
+  }
+
+  .sort-control {
+    @apply relative flex items-center gap-2.5;
+  }
+  .sort-control__label {
+    @apply text-[11px] font-semibold uppercase tracking-[0.16em] text-ink/45;
+  }
+  .sort-control__button {
+    /* Even inset on both edges so the chevron and the label breathe the same,
+       in LTR and RTL alike (logical padding, not left/right). */
+    @apply flex min-w-[176px] cursor-pointer items-center justify-between gap-3 rounded-[4px] border border-line bg-white ps-4 pe-4 py-2.5 text-start text-[14px] font-medium text-ink transition-colors hover:border-ink/30;
+  }
+  .sort-control.is-open .sort-control__button {
+    @apply border-ink;
+  }
+  .sort-control__chevron {
+    @apply shrink-0 text-ink/40 transition-transform;
+  }
+  .sort-control.is-open .sort-control__chevron {
+    transform: rotate(180deg);
+  }
+  .sort-menu {
+    @apply absolute end-0 top-[calc(100%+6px)] z-30 min-w-[216px] overflow-hidden rounded-[4px] border border-line bg-white py-1 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.25)];
+  }
+  .sort-menu__option {
+    @apply flex w-full cursor-pointer items-center justify-between gap-3 px-3.5 py-2.5 text-start text-[14px] text-ink/70 transition-colors hover:bg-cream hover:text-ink;
+  }
+  .sort-menu__option.is-selected {
+    @apply bg-cream font-medium text-ink;
+  }
+
+  /* ---- Active filter chips ---- */
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-white py-1.5 ps-3 pe-1.5 text-[13px] text-ink/80;
+  }
+  .chip__x {
+    @apply flex h-5 w-5 cursor-pointer items-center justify-center rounded-full text-ink/35 transition-colors hover:bg-ink/5 hover:text-ink;
+  }
+  .chip--clear {
+    @apply cursor-pointer border-transparent bg-transparent px-1 text-tangerine underline underline-offset-4 hover:text-tangerine-dark;
+  }
+
+  /* ---- Empty state for filtered results ---- */
+  .empty-filter {
+    @apply rounded-[4px] border border-line bg-white px-6 py-16 text-center;
+  }
+  .empty-filter__icon {
+    @apply mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-cream text-ink/50;
+  }
+  .empty-filter__title {
+    @apply mt-4 font-display text-[20px] font-semibold tracking-[-0.02em];
+  }
+  .empty-filter__text {
+    @apply mx-auto mt-2 max-w-sm text-[14px] leading-relaxed text-ink/55;
+  }
+
+  /* ---- Mobile filter sheet ---- */
+  .filter-sheet {
+    @apply fixed inset-0 z-50 flex flex-col justify-end;
+  }
+  .filter-sheet__scrim {
+    @apply absolute inset-0 bg-ink/40;
+  }
+  .filter-sheet__panel {
+    @apply relative max-h-[86vh] overflow-y-auto rounded-t-[12px] bg-white pb-2;
+  }
+  .filter-sheet__panel .filter-panel {
+    @apply rounded-none border-0;
+  }
+  .filter-sheet__foot {
+    @apply border-t border-line bg-white p-4;
+  }
+
+  .breadcrumb {
+    @apply flex flex-wrap items-center gap-2 text-[14px] text-muted;
+  }
+  .breadcrumb a:hover {
+    @apply text-tangerine;
+  }
+  .breadcrumb .current {
+    @apply text-ink;
+  }
+}
+
+@layer utilities {
+  .reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+}
+
+/* ---- Arabic / RTL ----
+   Layout is written with logical properties, so most of the mirroring is free.
+   What is left is typography and the few icons whose direction is meaningful. */
+[dir="rtl"] body {
+  font-family: "Poppins", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+}
+[dir="rtl"] :where(h1, h2, h3, h4, p, span, a, button, label, li, td, th, div, input, select, textarea) {
+  letter-spacing: normal !important;
+}
+[dir="rtl"] :where(h1, h2, h3, h4) {
+  line-height: 1.35;
+}
+[dir="rtl"] :where(.admin-eyebrow, .filter-group__title, .eyebrow) {
+  letter-spacing: normal !important;
+}
+/* Chevrons, arrows and the wishlist "go" glyph point the other way in Arabic. */
+[dir="rtl"] .flip-rtl {
+  transform: scaleX(-1);
+}
+[dir="rtl"] .table-base,
+[dir="rtl"] .admin-table {
+  text-align: right;
+}
+[dir="rtl"] .admin-num {
+  text-align: left;
+}

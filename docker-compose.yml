@@ -1,0 +1,56 @@
+# Local production-like run: database + API + built frontend behind nginx.
+#
+#   docker compose up --build
+#   open http://localhost:8080
+#
+# Then create the first admin inside the api container:
+#   docker compose exec api npm run admin:create -- --email you@example.com --password "a long password"
+# and load the catalogue:
+#   docker compose exec api npm run catalogue
+
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    ports:
+      - "27017:27017"
+
+  api:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    depends_on:
+      - mongo
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      MONGODB_URI: mongodb://mongo:27017/nexora
+      JWT_SECRET: ${JWT_SECRET:-change-me-before-using-this-outside-your-laptop}
+      JWT_EXPIRES_IN: 7d
+      CLIENT_ORIGIN: http://localhost:8080
+      CURRENCY: EGP
+      SHIPPING_FEE: 75
+      FREE_SHIPPING_THRESHOLD: 3000
+      MAX_UPLOAD_MB: 5
+      MAIL_MODE: console
+    volumes:
+      - uploads:/app/uploads
+    ports:
+      - "4000:4000"
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        API_URL: http://localhost:4000/api
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "8080:80"
+
+volumes:
+  mongo-data:
+  uploads:
