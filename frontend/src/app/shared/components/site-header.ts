@@ -30,18 +30,6 @@ import { LangSwitch } from './lang-switch';
     <header class="sticky top-0 z-40 border-b border-line bg-white">
       <div class="container-page">
         <div class="flex h-[80px] items-center gap-4">
-          <button
-            type="button"
-            class="btn-ghost -ms-2 lg:hidden"
-            (click)="menuOpen.set(!menuOpen())"
-            [attr.aria-expanded]="menuOpen()"
-            [attr.aria-label]="'Open menu' | t"
-          >
-            <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
-            </svg>
-          </button>
-
           <a routerLink="/" class="font-display text-[24px] font-bold leading-none">NEXORA</a>
 
           <nav class="ms-8 hidden items-center gap-5 lg:flex xl:gap-8">
@@ -72,7 +60,7 @@ import { LangSwitch } from './lang-switch';
             </div>
           </form>
 
-          <div class="flex items-center gap-3 md:gap-4">
+          <div class="ms-auto flex items-center gap-3 md:gap-4">
             <a routerLink="/wishlist" class="relative text-ink hover:text-tangerine" [attr.aria-label]="'Wishlist' | t">
               <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8">
                 <path
@@ -154,6 +142,18 @@ import { LangSwitch } from './lang-switch';
               >
             }
           </div>
+          <button
+            type="button"
+            class="btn-ghost -ms-2 lg:hidden"
+            (click)="menuOpen.set(!menuOpen())"
+            [attr.aria-expanded]="menuOpen()"
+            [attr.aria-label]="'Open menu' | t"
+          >
+            <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
+            </svg>
+          </button>
+
         </div>
       </div>
 

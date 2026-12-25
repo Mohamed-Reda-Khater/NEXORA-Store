@@ -7,10 +7,10 @@ import { TPipe } from '../../core/i18n/t.pipe';
   imports: [RouterLink, TPipe],
   template: `
     <footer class="mt-20 bg-ink text-white">
-      <div class="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-5 lg:gap-8">
-        <div class="lg:col-span-1">
+      <div class="container-page grid grid-cols-2 gap-x-5 gap-y-8 py-10 sm:grid-cols-2 sm:gap-10 sm:py-14 lg:grid-cols-5 lg:gap-8">
+        <div class="col-span-2 lg:col-span-1">
           <p class="font-display text-[24px] font-bold leading-none">NEXORA</p>
-          <p class="mt-6 text-[20px] font-medium">{{ ('Subscribe' | t) }}</p>
+          <p class="mt-4 text-[16px] font-medium sm:mt-6 sm:text-[20px]">{{ ('Subscribe' | t) }}</p>
           <p class="mt-2 text-[16px]">{{ ('Get 10% off your first order' | t) }}</p>
           <form class="mt-4 flex items-center gap-3 rounded-[4px] border border-white px-4 py-3" (submit)="$event.preventDefault()">
             <label class="sr-only" for="footer-email">{{ ('Email address' | t) }}</label>
@@ -29,8 +29,8 @@ import { TPipe } from '../../core/i18n/t.pipe';
         </div>
 
         <div>
-          <h2 class="text-[20px] font-medium">{{ ('Support' | t) }}</h2>
-          <ul class="mt-4 space-y-4 text-[16px] leading-relaxed">
+          <h2 class="text-[16px] font-medium sm:text-[20px]">{{ ('Support' | t) }}</h2>
+          <ul class="mt-2.5 space-y-2 text-[14px] leading-relaxed sm:mt-4 sm:space-y-4 sm:text-[16px]">
             <li>{{ ('12 El Nasr Street, Nasr City,' | t) }}<br />{{ ('Cairo, Egypt' | t) }}</li>
             <li><a href="mailto:hello@nexora.store" class="hover:underline">{{ ('hello@nexora.store' | t) }}</a></li>
             <li><a href="tel:+201205527902" class="hover:underline">+20 120 552 7902</a></li>
@@ -38,8 +38,8 @@ import { TPipe } from '../../core/i18n/t.pipe';
         </div>
 
         <div>
-          <h2 class="text-[20px] font-medium">{{ ('Account' | t) }}</h2>
-          <ul class="mt-4 space-y-4 text-[16px]">
+          <h2 class="text-[16px] font-medium sm:text-[20px]">{{ ('Account' | t) }}</h2>
+          <ul class="mt-2.5 space-y-2 text-[14px] sm:mt-4 sm:space-y-4 sm:text-[16px]">
             <li><a routerLink="/account" class="hover:underline">{{ ('My Account' | t) }}</a></li>
             <li><a routerLink="/login" class="hover:underline">{{ ('Login / Register' | t) }}</a></li>
             <li><a routerLink="/cart" class="hover:underline">{{ ('Cart' | t) }}</a></li>
@@ -49,8 +49,8 @@ import { TPipe } from '../../core/i18n/t.pipe';
         </div>
 
         <div>
-          <h2 class="text-[20px] font-medium">{{ ('Quick Link' | t) }}</h2>
-          <ul class="mt-4 space-y-4 text-[16px]">
+          <h2 class="text-[16px] font-medium sm:text-[20px]">{{ ('Quick Link' | t) }}</h2>
+          <ul class="mt-2.5 space-y-2 text-[14px] sm:mt-4 sm:space-y-4 sm:text-[16px]">
             <li><a routerLink="/legal/privacy" class="hover:underline">{{ ('Privacy Policy' | t) }}</a></li>
             <li><a routerLink="/legal/terms" class="hover:underline">{{ ('Terms Of Use' | t) }}</a></li>
             <li><a routerLink="/legal/faq" class="hover:underline">{{ ('FAQ' | t) }}</a></li>
@@ -58,10 +58,10 @@ import { TPipe } from '../../core/i18n/t.pipe';
           </ul>
         </div>
 
-        <div>
-          <h2 class="text-[20px] font-medium">{{ ('Download App' | t) }}</h2>
-          <p class="mt-4 text-[12px] text-white/70">{{ ('Save 3 EGP with App New User Only' | t) }}</p>
-          <div class="mt-3 flex items-center gap-2">
+        <div class="col-span-2 lg:col-span-1">
+          <h2 class="text-[16px] font-medium sm:text-[20px]">{{ ('Download App' | t) }}</h2>
+          <p class="mt-2 text-[12px] text-white/70 sm:mt-4">{{ ('Save 3 EGP with App New User Only' | t) }}</p>
+          <div class="mt-3 flex flex-wrap items-center gap-3">
             <div class="grid h-[80px] w-[80px] shrink-0 grid-cols-5 grid-rows-5 gap-[2px] rounded-[2px] bg-white p-[6px]" aria-hidden="true">
               @for (cell of qrCells; track $index) {
                 <span class="block" [class.bg-ink]="cell"></span>
