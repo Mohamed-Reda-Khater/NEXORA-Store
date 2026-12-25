@@ -32,18 +32,18 @@ import { ProductNamePipe, CategoryNamePipe, NumPipe } from '../../core/i18n/cata
         <h1 class="admin-title mt-2">{{ ('Products' | t) }}</h1>
         <p class="mt-2 text-[13px] text-ink/50">{{ '{count} products in the catalogue.' | t: { count: total() } }}</p>
       </div>
-      <div class="flex items-center gap-2">
-        <form (submit)="search($event)" class="flex items-center gap-2">
+      <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+        <form (submit)="search($event)" class="flex min-w-0 flex-1 items-center gap-2 sm:flex-none">
           <input
             type="search"
-            class="admin-input w-56"
+            class="admin-input w-full min-w-0 sm:w-56"
             [attr.placeholder]="'Search name, SKU, brand' | t"
             [formControl]="searchControl"
             [attr.aria-label]="'Search products' | t"
           />
           <button type="submit" class="btn-outline btn-sm">{{ ('Search' | t) }}</button>
         </form>
-        <a routerLink="/admin/products/new" class="btn-accent btn-sm">{{ ('New product' | t) }}</a>
+        <a routerLink="/admin/products/new" class="btn-accent btn-sm shrink-0">{{ ('New product' | t) }}</a>
       </div>
     </div>
 
