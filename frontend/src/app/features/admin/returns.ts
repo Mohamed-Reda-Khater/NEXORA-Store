@@ -25,14 +25,19 @@ interface AdminReturn {
   template: `
     <div class="px-4 py-6 sm:px-8">
       <h1 class="font-display text-[28px] font-medium">{{ ('Returns' | t) }}</h1>
-      <p class="mt-1 text-[13px] text-ink/50">{{ items().length }} {{ ('requests' | t) }}</p>
+      <p class="mt-1 text-[13px] text-ink/50">{{ items().length | num }} {{ ('requests' | t) }}</p>
 
       @if (loading()) {
         <p class="mt-6 text-ink/50">{{ ('Loading…' | t) }}</p>
       } @else if (items().length === 0) {
         <p class="mt-6 text-ink/50">{{ ('No return requests yet.' | t) }}</p>
       } @else {
-        <div class="mt-6 overflow-x-auto rounded-[4px] border border-ink/10 bg-white">
+        <div class="mt-6 rounded-[4px] border border-ink/10 bg-white">
+          <p class="table-scroll-hint md:hidden">
+            <span aria-hidden="true">↔</span>
+            {{ 'Scroll the table sideways to see every column' | t }}
+          </p>
+          <div class="table-scroll">
           <table class="w-full min-w-[820px] text-left text-[13px]">
             <thead class="bg-cream text-[11px] uppercase tracking-wider text-ink/50">
               <tr>
@@ -69,7 +74,7 @@ interface AdminReturn {
                           class="rounded-[3px] border border-ink/20 px-2 py-1 text-[11px] hover:border-tangerine hover:text-tangerine"
                           (click)="move(item, next)"
                         >
-                          {{ next | t }}
+                          {{ actionLabel(next) }}
                         </button>
                       }
                     </div>
@@ -78,6 +83,7 @@ interface AdminReturn {
               }
             </tbody>
           </table>
+          </div>
         </div>
       }
     </div>
@@ -107,9 +113,16 @@ export class AdminReturnsPage {
 
   protected nextStates(status: string): string[] {
     if (status === 'requested') return ['approved', 'rejected'];
-    if (status === 'approved') return ['received'];
+    if (status === 'approved') return ['received', 'rejected'];
     if (status === 'received') return ['refunded'];
+    // A rejection is undoable: it goes back to the queue instead of being final.
+    if (status === 'rejected') return ['requested'];
     return [];
+  }
+
+  /** The button says what the click does, not the status it sets. */
+  protected actionLabel(next: string): string {
+    return next === 'requested' ? this.i18n.t('Undo rejection') : this.i18n.t(next);
   }
 
   protected move(item: AdminReturn, status: string): void {

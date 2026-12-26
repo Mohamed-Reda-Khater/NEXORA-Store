@@ -79,6 +79,9 @@ import { CategoryNamePipe } from '../../core/i18n/catalogue.pipes';
             <div>
               <label class="label" for="stock">{{ ('Stock' | t) }}</label>
               <input id="stock" type="number" min="0" step="1" class="input" formControlName="stock" />
+              @if (form.controls.stock.touched && form.controls.stock.invalid) {
+                <p class="field-error">{{ 'Enter a stock of 0 or more.' | t }}</p>
+              }
             </div>
           </div>
 

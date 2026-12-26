@@ -376,6 +376,18 @@ const updateOrderStatus = asyncHandler(async (req, res) => {
     throw ApiError.badRequest('A delivered order can only be marked as cancelled (refund)');
   }
 
+  // A card order is only delivered once the money has actually arrived. Marking
+  // it delivered while Stripe still shows the payment pending would record a
+  // sale that was never collected, so the admin has to wait for the payment or
+  // cancel the order instead.
+  if (status === 'delivered' && order.paymentMethod === 'card' && order.paymentStatus !== 'paid') {
+    throw ApiError.badRequest(
+      'This card order has not been paid yet. Wait for the payment to clear, or cancel the order instead.',
+      undefined,
+      'ORDER_NOT_PAID'
+    );
+  }
+
   // Cancelling puts the reserved stock back on the shelf.
   if (status === 'cancelled') {
     // A paid card order is refunded through Stripe for real. If that fails the
@@ -418,7 +430,9 @@ const listCustomers = asyncHandler(async (req, res) => {
   const page = Math.max(1, Number(req.query.page) || 1);
   const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 10));
 
-  const match = { role: 'customer' };
+  // Customers plus the store's own admin accounts: the owner shows up in the
+  // list like anyone else, instead of vanishing from it.
+  const match = { role: { $in: ['customer', 'admin'] } };
   if (req.query.q) {
     const term = arabicAwareRegex(req.query.q);
     if (term) match.$or = [{ name: term }, { nameAr: term }, { email: term }];

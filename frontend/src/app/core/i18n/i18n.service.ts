@@ -165,6 +165,37 @@ export class I18n {
     return this.current() === 'ar' && arabic ? arabic : person.name;
   }
 
+  /**
+   * An order-history note. Notes the system writes itself are stored in English
+   * and translated here; a note an admin typed is shown exactly as typed.
+   */
+  historyNote(note: string | null | undefined): string {
+    const text = (note ?? '').trim();
+    if (!text) return '';
+    const stripe = text.match(/^Refunded through Stripe \((.+)\)$/);
+    if (stripe) return this.t('Refunded through Stripe ({id})', { id: stripe[1] });
+    const systemNotes = [
+      'Order placed',
+      'Cancelled by customer',
+      'Paid by card through Stripe',
+      'Payment cancelled by customer',
+      'Cash refunded to the customer',
+    ];
+    return systemNotes.includes(text) ? this.t(text) : text;
+  }
+
+  /** Countries are stored in English; the ones the shop ships to read in Arabic too. */
+  countryName(country: string | null | undefined): string {
+    const text = (country ?? '').trim();
+    if (!text) return '';
+    const labels: Record<string, string> = {
+      Egypt: 'Egypt',
+      'Saudi Arabia': 'Saudi Arabia',
+      'United Arab Emirates': 'United Arab Emirates',
+    };
+    return this.t(labels[text] ?? text);
+  }
+
   /** Catalogue names ship in both languages; Arabic wins when it is there. */
   productName(product: { name: string; nameAr?: string } | null | undefined): string {
     if (!product) return '';

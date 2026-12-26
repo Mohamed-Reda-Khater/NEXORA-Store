@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="No photo yet">
+  <rect width="400" height="400" fill="#efeae3"/>
+  <g fill="none" stroke="#b9b0a4" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="118" y="132" width="164" height="140" rx="10"/>
+    <circle cx="162" cy="176" r="16"/>
+    <path d="M126 250l52-52 40 40 26-26 30 30"/>
+  </g>
+  <text x="200" y="312" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="20" fill="#b9b0a4">NEXORA</text>
+</svg>

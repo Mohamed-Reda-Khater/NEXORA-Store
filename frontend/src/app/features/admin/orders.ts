@@ -37,7 +37,7 @@ const TABS = [
       <form (submit)="search($event)" class="flex w-full min-w-0 items-center gap-2 sm:w-auto">
         <input
           type="search"
-          class="admin-input w-full min-w-0 sm:w-64"
+          class="admin-input w-full min-w-0 sm:w-80"
           [attr.placeholder]="'Order number, customer name or email' | t"
           [formControl]="searchControl"
           [attr.aria-label]="'Search orders' | t"
@@ -65,50 +65,56 @@ const TABS = [
     @if (loading()) {
       <app-loading-spinner label="Loading orders…" />
     } @else {
-      <div class="admin-card mt-6 overflow-x-auto">
-        <table class="admin-table">
-          <thead>
-            <tr>
-              <th>{{ ('Order' | t) }}</th>
-              <th>{{ ('Customer' | t) }}</th>
-              <th>{{ ('Date' | t) }}</th>
-              <th>{{ ('Items' | t) }}</th>
-              <th>{{ ('Status' | t) }}</th>
-              <th>{{ ('Payment' | t) }}</th>
-              <th class="text-end">{{ ('Total' | t) }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (order of orders(); track order._id) {
+      <div class="admin-card mt-6">
+        <p class="table-scroll-hint md:hidden">
+          <span aria-hidden="true">↔</span>
+          {{ 'Scroll the table sideways to see every column' | t }}
+        </p>
+        <div class="table-scroll">
+          <table class="admin-table">
+            <thead>
               <tr>
-                <td>
-                  <a [routerLink]="['/admin/orders', order._id]" class="font-medium text-ink hover:underline">
-                    {{ order.orderNumber }}
-                  </a>
-                </td>
-                <td>
-                  <p>{{ customerName(order) }}</p>
-                  <p class="text-xs text-ink/50">{{ customerEmail(order) }}</p>
-                </td>
-                <td class="text-ink/50">{{ order.placedAt | fmtDate: 'dayTime' }}</td>
-                <td>{{ itemCount(order) | num }}</td>
-                <td>
-                  <span class="badge" [class]="statusClasses(order.status)">{{
-                    statusLabel(order.status)
-                  }}</span>
-                </td>
-                <td class="text-xs uppercase text-ink/50">
-                  {{ paymentMethod(order.paymentMethod) }} · {{ paymentStatus(order.paymentStatus) }}
-                </td>
-                <td class="text-end">{{ order.total | money }}</td>
+                <th>{{ ('Order' | t) }}</th>
+                <th>{{ ('Customer' | t) }}</th>
+                <th>{{ ('Date' | t) }}</th>
+                <th>{{ ('Items' | t) }}</th>
+                <th>{{ ('Status' | t) }}</th>
+                <th>{{ ('Payment' | t) }}</th>
+                <th class="text-end">{{ ('Total' | t) }}</th>
               </tr>
-            } @empty {
-              <tr>
-                <td colspan="7" class="py-8 text-center text-ink/50">{{ ('No orders here.' | t) }}</td>
-              </tr>
-            }
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              @for (order of orders(); track order._id) {
+                <tr>
+                  <td class="whitespace-nowrap">
+                    <a [routerLink]="['/admin/orders', order._id]" class="font-medium text-ink hover:underline">
+                      {{ order.orderNumber }}
+                    </a>
+                  </td>
+                  <td class="min-w-[180px]">
+                    <p>{{ customerName(order) }}</p>
+                    <p class="text-xs text-ink/50">{{ customerEmail(order) }}</p>
+                  </td>
+                  <td class="whitespace-nowrap text-ink/50">{{ order.placedAt | fmtDate: 'dayTime' }}</td>
+                  <td class="whitespace-nowrap">{{ itemCount(order) | num }}</td>
+                  <td class="whitespace-nowrap">
+                    <span class="badge" [class]="statusClasses(order.status)">{{
+                      statusLabel(order.status)
+                    }}</span>
+                  </td>
+                  <td class="whitespace-nowrap text-xs uppercase text-ink/50">
+                    {{ paymentMethod(order.paymentMethod) }} · {{ paymentStatus(order.paymentStatus) }}
+                  </td>
+                  <td class="whitespace-nowrap text-end">{{ order.total | money }}</td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="7" class="py-8 text-center text-ink/50">{{ ('No orders here.' | t) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
       </div>
 
       <div class="mt-6">

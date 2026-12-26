@@ -1,6 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
+import { environment } from '../../../environments/environment';
 import { TPipe } from '../../core/i18n/t.pipe';
+import { I18n } from '../../core/i18n/i18n.service';
 
 @Component({
   selector: 'app-about-page',
@@ -32,7 +35,7 @@ import { TPipe } from '../../core/i18n/t.pipe';
       </div>
 
       <div class="mt-16 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        @for (stat of stats; track stat.label; let i = $index) {
+        @for (stat of stats(); track stat.label; let i = $index) {
           <div
             class="rounded-[4px] border px-6 py-8 text-center"
             [class.border-line]="!stat.accent"
@@ -90,13 +93,21 @@ import { TPipe } from '../../core/i18n/t.pipe';
   `,
 })
 export class AboutPage {
+  private readonly http = inject(HttpClient);
+  private readonly i18n = inject(I18n);
+
+  /** Live catalogue numbers: the page reads them from the API, it never guesses. */
+  private readonly productCount = signal<number | null>(null);
+  private readonly categoryCount = signal<number | null>(null);
+
   /**
    * These are the store's own numbers, not marketing scale: the catalogue size
-   * from the seed data and the delivery and returns promises the site keeps.
+   * read from the live catalogue, plus the delivery and returns promises the
+   * site keeps.
    */
-  protected readonly stats = [
+  protected readonly stats = computed(() => [
     {
-      value: '26',
+      value: this.count(this.productCount()),
       label: 'Products in the catalogue',
       accent: false,
       icon: 'M4 10h16v10H4zM3 10l2-6h14l2 6M9 14h6',
@@ -108,7 +119,7 @@ export class AboutPage {
       icon: 'M3 7h11v9H3zM14 10h4l3 3v3h-7zM7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
     },
     {
-      value: '9',
+      value: this.count(this.categoryCount()),
       label: 'Categories on the shelf',
       accent: false,
       icon: 'M5 4h14v16H5zM9 4v16M5 10h14',
@@ -119,7 +130,27 @@ export class AboutPage {
       accent: false,
       icon: 'M4 12a8 8 0 1 0 3-6.2M4 4v4h4',
     },
-  ];
+  ]);
+
+  constructor() {
+    this.http
+      .get<{ pagination?: { total?: number } }>(`${environment.apiUrl}/products`, {
+        params: { limit: 1 },
+      })
+      .subscribe({
+        next: (response) => this.productCount.set(response.pagination?.total ?? null),
+        error: () => undefined,
+      });
+    this.http.get<{ items: unknown[] }>(`${environment.apiUrl}/categories`).subscribe({
+      next: (response) => this.categoryCount.set(response.items.length),
+      error: () => undefined,
+    });
+  }
+
+  /** A dash until the API answers, so the page never shows a stale number. */
+  private count(value: number | null): string {
+    return value === null ? '—' : this.i18n.num(value);
+  }
 
   protected readonly services = [
     {

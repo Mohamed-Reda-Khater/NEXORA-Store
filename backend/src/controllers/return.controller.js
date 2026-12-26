@@ -4,6 +4,7 @@ const Order = require('../models/Order');
 const ReturnRequest = require('../models/ReturnRequest');
 const ApiError = require('../utils/ApiError');
 const asyncHandler = require('../utils/asyncHandler');
+const payments = require('../services/payments');
 
 const RETURN_WINDOW_DAYS = 14;
 
@@ -106,13 +107,54 @@ const list = asyncHandler(async (req, res) => {
 
 // PATCH /api/admin/returns/:id — move a request along.
 const updateStatus = asyncHandler(async (req, res) => {
-  const allowed = ['approved', 'rejected', 'received', 'refunded'];
+  // "requested" is here so a rejected return can be put back in the queue.
+  const allowed = ['requested', 'approved', 'rejected', 'received', 'refunded'];
   const status = String(req.body.status || '');
   if (!allowed.includes(status)) {
     throw ApiError.badRequest('Unknown return status', undefined, 'RETURN_STATUS_INVALID');
   }
   const request = await ReturnRequest.findById(req.params.id);
   if (!request) throw ApiError.notFound('Return request not found');
+
+  if (request.status === 'refunded' && status === 'refunded') {
+    throw ApiError.badRequest('This return has already been refunded', undefined, 'RETURN_ALREADY_REFUNDED');
+  }
+
+  // Refunding is money leaving the shop, so it only happens when money actually
+  // came in: an unpaid or cash-on-delivery order that was never collected has
+  // nothing to send back.
+  if (status === 'refunded') {
+    const order = await Order.findById(request.order);
+    if (!order) throw ApiError.notFound('The order for this return no longer exists');
+
+    if (order.paymentStatus !== 'paid') {
+      throw ApiError.badRequest(
+        'This order was never charged, so there is nothing to refund. Close the return as received instead.',
+        undefined,
+        'RETURN_NOT_CHARGED'
+      );
+    }
+
+    if (order.paymentMethod === 'card') {
+      // Stripe is the source of truth: a refused refund leaves everything as it was.
+      const refund = await payments.getProvider('card').refund(order);
+      order.paymentStatus = 'refunded';
+      order.statusHistory.push({
+        status: order.status,
+        at: new Date(),
+        note: `Refunded through Stripe (${refund.refundId})`,
+      });
+    } else {
+      // Cash on delivery: the money went back across the counter.
+      order.paymentStatus = 'refunded';
+      order.statusHistory.push({
+        status: order.status,
+        at: new Date(),
+        note: 'Cash refunded to the customer',
+      });
+    }
+    await order.save();
+  }
 
   request.status = status;
   request.adminNote = String(req.body.adminNote || request.adminNote || '').trim();

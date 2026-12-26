@@ -78,7 +78,7 @@ import { FmtDatePipe } from '../../core/i18n/fmt-date.pipe';
                       <p class="text-[13px] text-muted">
                         {{ event.at | fmtDate: 'dayTime' }}
                         @if (event.note) {
-                          — {{ event.note }}
+                          — {{ historyNote(event.note) }}
                         }
                       </p>
                     </div>
@@ -130,7 +130,7 @@ import { FmtDatePipe } from '../../core/i18n/fmt-date.pipe';
                   , {{ item.shippingAddress.postalCode }}
                 }
               </p>
-              <p class="text-muted">{{ item.shippingAddress.country }}</p>
+              <p class="text-muted">{{ countryLabel(item.shippingAddress.country) }}</p>
               <p class="mt-1 text-muted">{{ item.shippingAddress.phone }}</p>
             </div>
 
@@ -287,6 +287,14 @@ export class OrderDetailPage {
 
   protected statusClasses(status: string): string {
     return orderStatusClasses(status);
+  }
+
+  protected historyNote(note: string | null | undefined): string {
+    return this.i18n.historyNote(note);
+  }
+
+  protected countryLabel(country: string | null | undefined): string {
+    return this.i18n.countryName(country);
   }
 
   protected canCancel(order: Order): boolean {

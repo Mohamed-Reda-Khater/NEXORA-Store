@@ -63,6 +63,7 @@ interface ChartPoint extends RevenuePoint {
               } @else if (card.change !== undefined) {
                 <span
                   class="inline-flex items-center gap-1 rounded-[3px] px-1.5 py-0.5 font-semibold"
+                  dir="ltr"
                   [class.bg-ink/5]="card.change > 0"
                   [class.text-ink]="card.change > 0"
                   [class.bg-cream]="card.change === 0"
@@ -71,7 +72,7 @@ interface ChartPoint extends RevenuePoint {
                   [class.text-tangerine]="card.change < 0"
                 >
                   <span aria-hidden="true">{{ card.change > 0 ? '▲' : card.change < 0 ? '▼' : '•' }}</span>
-                  {{ card.change > 0 ? '+' : '' }}{{ card.change | num }}%
+                  <span>{{ card.change > 0 ? '+' : '' }}{{ card.change | num }}%</span>
                 </span>
                 <span class="text-ink/40">{{ ('vs last month' | t) }}</span>
               } @else {

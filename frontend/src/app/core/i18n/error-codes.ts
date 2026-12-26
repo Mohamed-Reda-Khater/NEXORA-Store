@@ -27,4 +27,11 @@ export const ERROR_CODE_MESSAGES: Record<string, string> = {
   STRIPE_SESSION_MISSING: 'The payment session is missing. Open your orders to check the status.',
   STRIPE_CHECKOUT_FAILED: 'Stripe did not open a payment page. Please try again.',
   ORDER_ALREADY_PAID: 'This order is already paid. Please contact us so we can cancel and refund it.',
+  ORDER_NOT_PAID:
+    'This card order has not been paid yet. Wait for the payment to clear, or cancel the order instead.',
+  RETURN_NOT_CHARGED:
+    'This order was never charged, so there is nothing to refund. Close the return as received instead.',
+  RETURN_ALREADY_REFUNDED: 'This return has already been refunded',
+  STRIPE_NOTHING_TO_REFUND: 'This order has no card payment to refund.',
+  STRIPE_REFUND_FAILED: 'Stripe did not confirm the refund. Nothing was changed.',
 };

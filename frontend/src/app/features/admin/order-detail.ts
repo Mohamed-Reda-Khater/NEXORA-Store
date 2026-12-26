@@ -86,7 +86,7 @@ import { FmtDatePipe } from '../../core/i18n/fmt-date.pipe';
                     <p class="text-xs text-ink/50">
                       {{ event.at | fmtDate: 'dayTime' }}
                       @if (event.note) {
-                        — {{ event.note }}
+                        — {{ historyNote(event.note) }}
                       }
                     </p>
                   </div>
@@ -115,6 +115,24 @@ import { FmtDatePipe } from '../../core/i18n/fmt-date.pipe';
               <button type="submit" class="btn-accent w-full" [disabled]="saving()">
                 {{ saving() ? ('Saving…' | t) : ('Update order' | t) }}
               </button>
+              @if (confirmingRefund()) {
+                <div class="rounded-[4px] border border-tangerine/40 bg-tangerine/5 p-3">
+                  <p class="text-[13px] font-medium text-ink">
+                    {{ 'Cancel this order and refund {amount} through Stripe?' | t: { amount: (refundAmount() | money) } }}
+                  </p>
+                  <p class="mt-1 text-[12px] text-ink/60">
+                    {{ 'The money goes back to the card the customer paid with. This cannot be undone.' | t }}
+                  </p>
+                  <div class="mt-3 flex flex-wrap gap-2">
+                    <button type="button" class="btn-danger btn-sm" [disabled]="saving()" (click)="updateStatus(item)">
+                      {{ 'Refund and cancel' | t }}
+                    </button>
+                    <button type="button" class="btn-outline btn-sm" [disabled]="saving()" (click)="cancelRefund()">
+                      {{ ('Keep it' | t) }}
+                    </button>
+                  </div>
+                </div>
+              }
               <p class="text-xs text-ink/50">
                 {{ ('Marking a cash-on-delivery order as delivered records the payment.' | t) }}
               </p>
@@ -135,7 +153,7 @@ import { FmtDatePipe } from '../../core/i18n/fmt-date.pipe';
                 , {{ item.shippingAddress.state }}
               }
             </p>
-            <p class="text-ink/60">{{ item.shippingAddress.country }}</p>
+            <p class="text-ink/60">{{ countryLabel(item.shippingAddress.country) }}</p>
             <p class="mt-1 text-ink/50">{{ item.shippingAddress.phone }}</p>
 
             @if (item.customerNote) {
@@ -181,6 +199,9 @@ export class AdminOrderDetailPage {
   protected readonly order = signal<Order | null>(null);
   protected readonly loading = signal(true);
   protected readonly saving = signal(false);
+  /** True while a refund still needs the admin's second click. */
+  protected readonly confirmingRefund = signal(false);
+  protected readonly refundAmount = signal(0);
   protected readonly statuses: OrderStatus[] = [
     'pending',
     'confirmed',
@@ -220,6 +241,18 @@ export class AdminOrderDetailPage {
     return orderStatusClasses(status);
   }
 
+  protected historyNote(note: string | null | undefined): string {
+    return this.i18n.historyNote(note);
+  }
+
+  protected countryLabel(country: string | null | undefined): string {
+    return this.i18n.countryName(country);
+  }
+
+  protected cancelRefund(): void {
+    this.confirmingRefund.set(false);
+  }
+
   protected customerName(order: Order): string {
     if (typeof order.user === 'string' || !order.user) return order.shippingAddress.fullName;
     return this.i18n.personName(order.user);
@@ -232,10 +265,26 @@ export class AdminOrderDetailPage {
 
   protected updateStatus(order: Order): void {
     const value = this.statusForm.getRawValue();
+    const nextStatus = (value.status ?? 'pending') as OrderStatus;
+
+    // Cancelling a paid card order sends real money back through Stripe, so it
+    // waits for a second, explicit click.
+    const needsRefund =
+      nextStatus === 'cancelled' &&
+      order.status !== 'cancelled' &&
+      order.paymentMethod === 'card' &&
+      order.paymentStatus === 'paid';
+    if (needsRefund && !this.confirmingRefund()) {
+      this.refundAmount.set(order.total);
+      this.confirmingRefund.set(true);
+      return;
+    }
+
+    this.confirmingRefund.set(false);
     this.saving.set(true);
 
     this.admin
-      .updateOrderStatus(order._id, (value.status ?? 'pending') as OrderStatus, value.note ?? '')
+      .updateOrderStatus(order._id, nextStatus, value.note ?? '')
       .subscribe({
         next: (response) => {
           this.saving.set(false);

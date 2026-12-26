@@ -19,7 +19,7 @@ import { ToastService } from '../../core/services/toast.service';
       <div>
         <p class="admin-eyebrow">{{ ('People' | t) }}</p>
         <h1 class="admin-title mt-2">{{ ('Customers' | t) }}</h1>
-        <p class="mt-2 text-[13px] text-ink/50">{{ total() }} {{ (total() === 1 ? 'registered customer' : 'registered customers') | t }}</p>
+        <p class="mt-2 text-[13px] text-ink/50">{{ total() | num }} {{ (total() === 1 ? 'registered customer' : 'registered customers') | t }}</p>
       </div>
 
       <form (submit)="search($event)" class="flex items-center gap-2">
@@ -37,7 +37,12 @@ import { ToastService } from '../../core/services/toast.service';
     @if (loading()) {
       <app-loading-spinner label="Loading customers…" />
     } @else {
-      <div class="admin-card mt-6 overflow-x-auto">
+      <div class="admin-card mt-6">
+        <p class="table-scroll-hint md:hidden">
+          <span aria-hidden="true">↔</span>
+          {{ 'Scroll the table sideways to see every column' | t }}
+        </p>
+        <div class="table-scroll">
         <table class="admin-table">
           <thead>
             <tr>
@@ -72,6 +77,7 @@ import { ToastService } from '../../core/services/toast.service';
             }
           </tbody>
         </table>
+        </div>
       </div>
 
       <div class="mt-6">

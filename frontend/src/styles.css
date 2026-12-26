@@ -361,6 +361,26 @@
     @apply text-right font-display text-[15px] font-semibold tabular-nums;
   }
 
+  /* A table wider than its card: the soft edge shadow says there is more to the
+     side, and it disappears once the table fits. */
+  .table-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    background-image:
+      linear-gradient(to right, #ffffff 30%, rgba(255, 255, 255, 0)),
+      linear-gradient(to left, #ffffff 30%, rgba(255, 255, 255, 0)),
+      radial-gradient(farthest-side at 0 50%, rgba(20, 20, 20, 0.14), rgba(20, 20, 20, 0)),
+      radial-gradient(farthest-side at 100% 50%, rgba(20, 20, 20, 0.14), rgba(20, 20, 20, 0));
+    background-position: left center, right center, left center, right center;
+    background-repeat: no-repeat;
+    background-size: 40px 100%, 40px 100%, 14px 100%, 14px 100%;
+    background-attachment: local, local, scroll, scroll;
+  }
+
+  .table-scroll-hint {
+    @apply flex items-center gap-1.5 border-b border-line bg-cream/60 px-4 py-2 text-[12px] text-ink/55;
+  }
+
 
   /* ---- Language switch ---- */
   .lang-switch {

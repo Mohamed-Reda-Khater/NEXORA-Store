@@ -50,7 +50,12 @@ import { ProductNamePipe, CategoryNamePipe, NumPipe } from '../../core/i18n/cata
     @if (loading()) {
       <app-loading-spinner label="Loading products…" />
     } @else {
-      <div class="admin-card mt-6 overflow-x-auto">
+      <div class="admin-card mt-6">
+        <p class="table-scroll-hint md:hidden">
+          <span aria-hidden="true">↔</span>
+          {{ 'Scroll the table sideways to see every column' | t }}
+        </p>
+        <div class="table-scroll">
         <table class="admin-table">
           <thead>
             <tr>
@@ -111,6 +116,7 @@ import { ProductNamePipe, CategoryNamePipe, NumPipe } from '../../core/i18n/cata
             }
           </tbody>
         </table>
+        </div>
 
         @if (pendingDelete(); as doomed) {
           <div class="mt-4 rounded-[4px] border border-tangerine/40 bg-tangerine/5 p-4">
