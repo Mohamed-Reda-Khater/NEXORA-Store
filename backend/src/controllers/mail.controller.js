@@ -13,9 +13,26 @@ const saveRefreshToken = asyncHandler(async (req, res) => {
   res.json({ saved: true });
 });
 
-const tokenStatus = asyncHandler(async (_req, res) => {
-  const row = await Setting.findOne({ key: 'mail.refreshToken' }).lean();
-  res.json({ configured: !!(row && row.value) });
+// POST /api/admin/mail/script-url - stores the deployed Apps Script web app
+// URL, which the mailer falls back to when the Gmail API refuses the token.
+const saveScriptUrl = asyncHandler(async (req, res) => {
+  const url = String(req.body.url || '').trim();
+  if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)) {
+    throw ApiError.badRequest('A deployed Apps Script /exec URL is required', undefined, 'URL_REQUIRED');
+  }
+  await Setting.findOneAndUpdate({ key: 'mail.scriptUrl' }, { value: url }, { upsert: true });
+  res.json({ saved: true, url });
 });
 
-module.exports = { saveRefreshToken, tokenStatus };
+const tokenStatus = asyncHandler(async (_req, res) => {
+  const [token, script] = await Promise.all([
+    Setting.findOne({ key: 'mail.refreshToken' }).lean(),
+    Setting.findOne({ key: 'mail.scriptUrl' }).lean(),
+  ]);
+  res.json({
+    configured: !!(token && token.value),
+    scriptConfigured: !!(script && script.value),
+  });
+});
+
+module.exports = { saveRefreshToken, saveScriptUrl, tokenStatus };
