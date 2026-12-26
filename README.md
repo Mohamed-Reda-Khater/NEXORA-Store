@@ -73,4 +73,4 @@ The hosted shop now sends through `frontend/api/mail.js`, a Vercel function that
 speaks SMTP to Gmail over port 465 (Lambda does not block it). It is called
 first, gated by a shared secret header, and the SMTP credentials travel from
 the API in the request body. If it fails the mailer falls back to the Gmail
-API, then to a Google Apps Script web app, then to Mailjet.
+API, then to a Google Apps Script web app, then to Mailjet. All four are gated and reversible.
