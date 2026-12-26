@@ -182,7 +182,7 @@ import { FmtDatePipe } from '../../core/i18n/fmt-date.pipe';
                 </svg>
                 <div>
                   <p class="text-[16px] font-medium">{{ ('Return Delivery' | t) }}</p>
-                  <p class="mt-1 text-[12px]">{{ ('Free 30 Days Delivery Returns.' | t) }} <span class="underline underline-offset-2">{{ ('Details' | t) }}</span></p>
+                  <p class="mt-1 text-[12px]">{{ ('Free 14 Days Delivery Returns.' | t) }} <span class="underline underline-offset-2">{{ ('Details' | t) }}</span></p>
                 </div>
               </div>
             </div>
