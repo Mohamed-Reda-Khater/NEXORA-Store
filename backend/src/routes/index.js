@@ -24,5 +24,7 @@ router.use('/payments', require('./payment.routes'));
 router.use('/reviews', require('./review.routes'));
 router.use('/admin', require('./admin.routes'));
 router.use('/contact', require('./contact.routes'));
+router.use('/newsletter', require('./newsletter.routes'));
+router.use('/coupons', require('./coupon.routes'));
 
 module.exports = router;
