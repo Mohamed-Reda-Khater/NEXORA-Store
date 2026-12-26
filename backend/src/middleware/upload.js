@@ -20,14 +20,9 @@ const ALLOWED = {
 const avatarRoot = path.join(uploadRoot, 'avatars');
 fs.mkdirSync(avatarRoot, { recursive: true });
 
-const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => cb(null, uploadRoot),
-  filename: (_req, file, cb) => {
-    const ext = ALLOWED[file.mimetype] || path.extname(file.originalname).toLowerCase();
-    const unique = crypto.randomBytes(8).toString('hex');
-    cb(null, `${Date.now()}-${unique}${ext}`);
-  },
-});
+// Uploads are held in memory and written to MongoDB by the controller: the
+// host's disk is wiped on every deploy, so nothing may depend on it.
+const storage = multer.memoryStorage();
 
 const upload = multer({
   storage,
@@ -41,13 +36,7 @@ const upload = multer({
 });
 
 // Profile pictures live in their own folder so they are easy to find and clear.
-const avatarStorage = multer.diskStorage({
-  destination: (_req, _file, cb) => cb(null, avatarRoot),
-  filename: (_req, file, cb) => {
-    const ext = ALLOWED[file.mimetype] || path.extname(file.originalname).toLowerCase();
-    cb(null, `${Date.now()}-${crypto.randomBytes(6).toString('hex')}${ext}`);
-  },
-});
+const avatarStorage = multer.memoryStorage();
 
 const avatarUpload = multer({
   storage: avatarStorage,
