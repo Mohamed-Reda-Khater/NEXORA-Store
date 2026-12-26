@@ -6,6 +6,7 @@ const Category = require('../models/Category');
 const Review = require('../models/Review');
 const ApiError = require('../utils/ApiError');
 const asyncHandler = require('../utils/asyncHandler');
+const { arabicAwareRegex } = require('../utils/searchRegex');
 
 const SORTS = {
   newest: { createdAt: -1 },
@@ -29,8 +30,8 @@ const listProducts = asyncHandler(async (req, res) => {
   const filter = { isActive: true };
 
   if (req.query.q) {
-    const term = new RegExp(escapeRegex(req.query.q.trim()), 'i');
-    filter.$or = [{ name: term }, { nameAr: term }, { brand: term }, { description: term }];
+    const term = arabicAwareRegex(req.query.q);
+    if (term) filter.$or = [{ name: term }, { nameAr: term }, { brand: term }, { description: term }];
   }
 
   if (req.query.category) {

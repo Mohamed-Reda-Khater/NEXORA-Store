@@ -10,6 +10,7 @@ const deleteAccount = require('../services/deleteAccount');
 const payments = require('../services/payments');
 const ApiError = require('../utils/ApiError');
 const asyncHandler = require('../utils/asyncHandler');
+const { arabicAwareRegex } = require('../utils/searchRegex');
 
 function escapeRegex(value) {
   return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -162,8 +163,8 @@ const listProducts = asyncHandler(async (req, res) => {
   const filter = {};
 
   if (req.query.q) {
-    const term = new RegExp(escapeRegex(req.query.q.trim()), 'i');
-    filter.$or = [{ name: term }, { sku: term }, { brand: term }];
+    const term = arabicAwareRegex(req.query.q);
+    if (term) filter.$or = [{ name: term }, { nameAr: term }, { sku: term }, { brand: term }];
   }
   if (req.query.category) filter.category = req.query.category;
 
@@ -324,12 +325,16 @@ const listOrders = asyncHandler(async (req, res) => {
   if (req.query.status && req.query.status !== 'all') filter.status = req.query.status;
 
   if (req.query.q) {
-    const term = new RegExp(escapeRegex(req.query.q.trim()), 'i');
-    const matchingUsers = await User.find({ $or: [{ name: term }, { nameAr: term }, { email: term }] })
+    const term = arabicAwareRegex(req.query.q);
+    const matchingUsers = term
+      ? await User.find({ $or: [{ name: term }, { nameAr: term }, { email: term }] })
       .select('_id')
-      .lean();
-    filter.$or = [{ orderNumber: term }, { 'shippingAddress.fullName': term }];
-    if (matchingUsers.length) filter.$or.push({ user: { $in: matchingUsers.map((u) => u._id) } });
+      .lean()
+      : [];
+    if (term) {
+      filter.$or = [{ orderNumber: term }, { 'shippingAddress.fullName': term }];
+      if (matchingUsers.length) filter.$or.push({ user: { $in: matchingUsers.map((u) => u._id) } });
+    }
   }
 
   const [items, total] = await Promise.all([
@@ -415,8 +420,8 @@ const listCustomers = asyncHandler(async (req, res) => {
 
   const match = { role: 'customer' };
   if (req.query.q) {
-    const term = new RegExp(escapeRegex(req.query.q.trim()), 'i');
-    match.$or = [{ name: term }, { nameAr: term }, { email: term }];
+    const term = arabicAwareRegex(req.query.q);
+    if (term) match.$or = [{ name: term }, { nameAr: term }, { email: term }];
   }
 
   const items = await User.aggregate([
