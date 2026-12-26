@@ -14,7 +14,7 @@ import { FmtDatePipe } from '../../core/i18n/fmt-date.pipe';
 interface KpiCard {
   label: string;
   value: string;
-  change?: number;
+  change?: number | null;
   hint?: string;
 }
 
@@ -63,7 +63,11 @@ interface ChartPoint extends RevenuePoint {
                   [class.text-tangerine]="card.change < 0"
                 >
                   <span aria-hidden="true">{{ card.change > 0 ? '▲' : card.change < 0 ? '▼' : '•' }}</span>
-                  {{ card.change > 0 ? '+' : '' }}{{ card.change | num }}%
+                  @if (card.change === null) {
+                    {{ ('New' | t) }}
+                  } @else {
+                    {{ card.change > 0 ? '+' : '' }}{{ card.change | num }}%
+                  }
                 </span>
                 <span class="text-ink/40">{{ ('vs last month' | t) }}</span>
               } @else {
