@@ -229,9 +229,11 @@ async function sendViaScript(url, { to, subject, text, html, replyTo }) {
   let target = url;
   let response = null;
   for (let hop = 0; hop < 4; hop += 1) {
+    // text/plain keeps Google's front end from rewriting the POST: it still
+    // reaches doPost with the JSON in e.postData.contents, and no preflight.
     response = await fetch(target, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: payload,
       redirect: 'manual',
       signal: AbortSignal.timeout(15000),
