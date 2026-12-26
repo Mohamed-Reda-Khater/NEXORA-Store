@@ -720,5 +720,15 @@
  "Delete the {label} address?": "حذف عنوان {label}؟",
  "This cannot be undone.": "لا يمكن التراجع عن هذا.",
  "If that email is registered, a reset link is on its way.": "إذا كان هذا البريد مسجّلًا، فرابط إعادة التعيين في طريقه إليك.",
- "Could not send the reset link.": "تعذّر إرسال رابط إعادة التعيين."
+ "Could not send the reset link.": "تعذّر إرسال رابط إعادة التعيين.",
+ "Free 14 Days Delivery Returns.": "إرجاع مجاني خلال ١٤ يومًا.",
+ "{count} order in total.": "إجمالي {count} طلب.",
+ "{count} product in the catalogue.": "عدد المنتجات في الكتالوج: {count}.",
+ "Upload image": "رفع صورة",
+ "Could not change the password.": "تعذّر تغيير كلمة المرور.",
+ "Cancel order {number}?": "إلغاء الطلب {number}؟",
+ "Keep it": "الاحتفاظ به",
+ "This order is already paid, so it cannot be cancelled here. Ask support for a refund.": "هذا الطلب مدفوع بالفعل، لذلك لا يمكن إلغاؤه من هنا. اطلب من الدعم استرداد المبلغ.",
+ "Delete \"{name}\"? This also removes its reviews.": "حذف \"{name}\"؟ سيؤدي هذا إلى حذف تقييماته أيضًا.",
+ "Delete this product? This also removes its reviews.": "حذف هذا المنتج؟ سيؤدي هذا إلى حذف تقييماته أيضًا."
 }
