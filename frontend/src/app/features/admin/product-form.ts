@@ -110,7 +110,15 @@ import { CategoryNamePipe } from '../../core/i18n/catalogue.pipes';
             </button>
             <a routerLink="/admin/products" class="btn-outline">{{ ('Cancel' | t) }}</a>
             @if (productId()) {
-              <button type="button" class="btn-danger ms-auto" (click)="remove()">{{ ('Delete' | t) }}</button>
+              @if (confirmDelete()) {
+                <div class="ms-auto flex items-center gap-2">
+                  <span class="text-sm">{{ ('Delete this product? This also removes its reviews.' | t) }}</span>
+                  <button type="button" class="btn-danger" (click)="remove()">{{ ('Delete' | t) }}</button>
+                  <button type="button" class="btn-outline" (click)="confirmDelete.set(false)">{{ ('Cancel' | t) }}</button>
+                </div>
+              } @else {
+                <button type="button" class="btn-danger ms-auto" (click)="confirmDelete.set(true)">{{ ('Delete' | t) }}</button>
+              }
             }
           </div>
         </div>
@@ -140,7 +148,7 @@ import { CategoryNamePipe } from '../../core/i18n/catalogue.pipes';
           </div>
 
           <label class="btn-outline mt-4 w-full cursor-pointer">
-            {{ uploading() ? ('Uploading…' | t) : 'Upload image' }}
+            {{ uploading() ? ('Uploading…' | t) : ('Upload image' | t) }}
             <input type="file" class="hidden" accept="image/*" (change)="upload($event)" [disabled]="uploading()" />
           </label>
         </aside>
@@ -157,6 +165,8 @@ export class AdminProductFormPage {
   private readonly fb = inject(FormBuilder);
 
   protected readonly productId = signal<string | null>(null);
+  /** True while the in-page delete confirmation is showing. */
+  protected readonly confirmDelete = signal(false);
   protected readonly categories = signal<Category[]>([]);
   protected readonly images = signal<string[]>([]);
   protected readonly loading = signal(false);
@@ -256,7 +266,7 @@ export class AdminProductFormPage {
   protected remove(): void {
     const id = this.productId();
     if (!id) return;
-    if (!confirm('Delete this product? This also removes its reviews.')) return;
+    this.confirmDelete.set(false);
 
     this.admin.deleteProduct(id).subscribe({
       next: () => {
