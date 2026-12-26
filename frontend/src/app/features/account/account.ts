@@ -480,7 +480,11 @@ export class AccountPage {
   protected readonly editingId = signal<string | null>(null);
   protected readonly saving = signal(false);
   /** Inline result of a profile or password save, shown on the form itself. */
-  protected readonly accountNotice = signal<{ kind: 'ok' | 'error'; text: string } | null>(null);\n  /** Eye toggles for the three password fields. */\n  protected readonly revealCurrent = signal(false);\n  protected readonly revealNew = signal(false);\n  protected readonly revealConfirm = signal(false);
+  protected readonly accountNotice = signal<{ kind: 'ok' | 'error'; text: string } | null>(null);
+  /** Eye toggles for the three password fields. */
+  protected readonly revealCurrent = signal(false);
+  protected readonly revealNew = signal(false);
+  protected readonly revealConfirm = signal(false);
   protected readonly avatarBusy = signal(false);
   protected readonly avatarPreview = signal<string | null>(null);
   protected readonly avatarError = signal<string | null>(null);
