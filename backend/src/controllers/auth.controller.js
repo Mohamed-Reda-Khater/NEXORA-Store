@@ -17,6 +17,7 @@ const authTokens = require('../services/authTokens');
 const deleteAccount = require('../services/deleteAccount');
 const google = require('../services/google');
 const { uploadRoot } = require('../middleware/upload');
+const fileStore = require('../services/fileStore');
 
 /** The browser-facing shop origin: where a reset link and the Google callback point. */
 function storeUrl() {
@@ -466,13 +467,19 @@ const uploadAvatar = asyncHandler(async (req, res) => {
   const user = await User.findById(req.user.id);
   if (!user) throw ApiError.notFound('Account not found');
 
+  // The picture is stored in MongoDB, so it survives a redeploy (the host's
+  // disk does not). The old one is dropped so pictures do not pile up.
   const previous = user.avatarUrl;
-  user.avatarUrl = `/uploads/avatars/${req.file.filename}`;
+  const saved = await fileStore.save({
+    buffer: req.file.buffer,
+    filename: req.file.originalname || 'avatar',
+    mimeType: req.file.mimetype,
+  });
+  user.avatarUrl = saved.url;
   await user.save();
 
-  // Drop the file the old picture used so uploads do not pile up.
-  if (previous && previous.startsWith('/uploads/avatars/')) {
-    fs.promises.unlink(path.join(uploadRoot, 'avatars', path.basename(previous))).catch(() => undefined);
+  if (previous && previous.startsWith('/api/files/')) {
+    fileStore.remove(previous.split('/').pop()).catch(() => undefined);
   }
 
   res.json({ user: user.toJSON() });
