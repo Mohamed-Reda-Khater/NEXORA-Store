@@ -43,6 +43,7 @@ export class AddressService {
 
   private syncUser(addresses: Address[]): void {
     const user = this.auth.user();
-    if (user) this.auth.setUser({ ...user, addresses });
+    // A reply without an address list must never blank the saved list.
+    if (user && Array.isArray(addresses)) this.auth.setUser({ ...user, addresses });
   }
 }
