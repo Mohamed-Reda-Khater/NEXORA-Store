@@ -1197,6 +1197,8 @@ async function main() {
   await test('the Checkout Session is built from the order, in EGP', async () => {
     const params = stripeCalls.create;
     assert.equal(params.mode, 'payment');
+    assert.deepEqual(params.payment_method_types, ['card'], 'card is the only payment method on the page');
+    assert.deepEqual(params.wallet_options, { link: { display: 'never' } }, 'Link wallet is switched off');
     assert.equal(params.client_reference_id, ctx.cardOrderId);
     assert.equal(params.metadata.orderId, ctx.cardOrderId);
     assert.equal(params.customer_email, 'omar@example.com');
