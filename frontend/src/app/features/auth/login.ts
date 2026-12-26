@@ -109,7 +109,9 @@ export class LoginPage implements OnInit {
   private readonly toast = inject(ToastService);
   private readonly fb = inject(FormBuilder);
 
-  protected readonly submitting = signal(false);\n  /** Eye toggle for the password field. */\n  protected readonly revealPassword = signal(false);
+  protected readonly submitting = signal(false);
+  /** Eye toggle for the password field. */
+  protected readonly revealPassword = signal(false);
   protected readonly resending = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly needsConfirmation = signal(false);

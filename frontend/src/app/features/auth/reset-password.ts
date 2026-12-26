@@ -94,7 +94,10 @@ export class ResetPasswordPage {
   private readonly fb = inject(FormBuilder);
 
   protected readonly token = signal(this.route.snapshot.queryParamMap.get('token') ?? '');
-  protected readonly submitting = signal(false);\n  /** Eye toggles for the password fields. */\n  protected readonly revealPassword = signal(false);\n  protected readonly revealConfirm = signal(false);
+  protected readonly submitting = signal(false);
+  /** Eye toggles for the password fields. */
+  protected readonly revealPassword = signal(false);
+  protected readonly revealConfirm = signal(false);
   protected readonly error = signal<string | null>(null);
 
   protected readonly form = this.fb.group(

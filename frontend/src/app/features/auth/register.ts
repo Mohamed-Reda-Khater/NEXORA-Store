@@ -160,7 +160,10 @@ export class RegisterPage implements OnDestroy {
 
   protected readonly step = signal<'details' | 'code'>('details');
   protected readonly submitting = signal(false);
-  protected readonly verifying = signal(false);\n  /** Eye toggles for the password fields. */\n  protected readonly revealPassword = signal(false);\n  protected readonly revealConfirm = signal(false);
+  protected readonly verifying = signal(false);
+  /** Eye toggles for the password fields. */
+  protected readonly revealPassword = signal(false);
+  protected readonly revealConfirm = signal(false);
   protected readonly resending = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly codeError = signal<string | null>(null);
