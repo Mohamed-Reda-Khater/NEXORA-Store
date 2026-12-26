@@ -53,7 +53,20 @@ function passwordsMatch(control: AbstractControl): ValidationErrors | null {
 
           <div>
             <label class="label" for="password">{{ ('Password' | t) }}</label>
-            <input id="password" type="password" class="input-line" formControlName="password" autocomplete="new-password" />
+            <div class="relative">
+              <input id="password" [type]="revealPassword() ? 'text' : 'password'" class="input-line pe-11" formControlName="password" autocomplete="new-password" />
+              <button
+                type="button"
+                class="absolute end-3 top-1/2 -translate-y-1/2 text-ink/40 hover:text-ink"
+                [attr.aria-label]="(revealPassword() ? 'Hide password' : 'Show password') | t"
+                (click)="revealPassword.set(!revealPassword())"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-5 w-5">
+                  <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z" />
+                  <circle cx="12" cy="12" r="2.6" />
+                </svg>
+              </button>
+            </div>
             <p class="mt-1 text-[12px] text-muted">{{ ('At least 8 characters, with a letter and a number.' | t) }}</p>
             @if (form.controls.password.invalid && form.controls.password.touched) {
               <p class="field-error">{{ ('Use at least 8 characters, including a letter and a number.' | t) }}</p>
@@ -62,7 +75,20 @@ function passwordsMatch(control: AbstractControl): ValidationErrors | null {
 
           <div>
             <label class="label" for="confirmPassword">{{ ('Confirm password' | t) }}</label>
-            <input id="confirmPassword" type="password" class="input-line" formControlName="confirmPassword" autocomplete="new-password" />
+            <div class="relative">
+              <input id="confirmPassword" [type]="revealConfirm() ? 'text' : 'password'" class="input-line pe-11" formControlName="confirmPassword" autocomplete="new-password" />
+              <button
+                type="button"
+                class="absolute end-3 top-1/2 -translate-y-1/2 text-ink/40 hover:text-ink"
+                [attr.aria-label]="(revealConfirm() ? 'Hide password' : 'Show password') | t"
+                (click)="revealConfirm.set(!revealConfirm())"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-5 w-5">
+                  <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z" />
+                  <circle cx="12" cy="12" r="2.6" />
+                </svg>
+              </button>
+            </div>
             @if (form.hasError('passwordsMismatch') && form.controls.confirmPassword.touched) {
               <p class="field-error">{{ ('Passwords do not match.' | t) }}</p>
             }
@@ -134,7 +160,7 @@ export class RegisterPage implements OnDestroy {
 
   protected readonly step = signal<'details' | 'code'>('details');
   protected readonly submitting = signal(false);
-  protected readonly verifying = signal(false);
+  protected readonly verifying = signal(false);\n  /** Eye toggles for the password fields. */\n  protected readonly revealPassword = signal(false);\n  protected readonly revealConfirm = signal(false);
   protected readonly resending = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly codeError = signal<string | null>(null);
