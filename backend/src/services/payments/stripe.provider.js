@@ -183,6 +183,40 @@ module.exports = {
     };
   },
 
+  /**
+   * Returns the money for a paid card order. Uses the PaymentIntent recorded when
+   * the session was paid; throws when there is nothing to refund so the caller
+   * never claims a refund that did not happen.
+   * @returns {Promise<{refundId: string, amount: number, status: string}>}
+   */
+  async refund(order) {
+    const stripe = client();
+    if (!stripe) {
+      throw ApiError.unavailable(
+        'Card payments are not configured on this store',
+        undefined,
+        'STRIPE_NOT_CONFIGURED'
+      );
+    }
+    if (!order.paymentIntentId) {
+      throw ApiError.badRequest(
+        'This order has no Stripe payment to refund',
+        undefined,
+        'STRIPE_NOTHING_TO_REFUND'
+      );
+    }
+
+    const refund = await stripe.refunds.create({ payment_intent: order.paymentIntentId });
+    if (!refund || !refund.id) {
+      throw ApiError.unavailable(
+        'Stripe did not confirm the refund',
+        undefined,
+        'STRIPE_REFUND_FAILED'
+      );
+    }
+    return { refundId: refund.id, amount: refund.amount, status: refund.status };
+  },
+
   /** Verifies the Stripe signature and returns the event. Throws on anything else. */
   verifyWebhook(payload, signature) {
     const stripe = client();
