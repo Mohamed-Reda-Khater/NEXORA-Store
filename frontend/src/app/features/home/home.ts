@@ -332,7 +332,7 @@ export class HomePage {
   protected readonly services = [
     { title: 'FREE AND FAST DELIVERY', line: 'Free delivery for all orders over EGP 3,000', icon: 'M3 7h11v8H3zM14 10h4l3 3v2h-7zM6.5 18a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM17.5 18a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z' },
     { title: '24/7 CUSTOMER SERVICE', line: 'Friendly 24/7 customer support', icon: 'M4 13a8 8 0 0 1 16 0v4a2 2 0 0 1-2 2h-2M4 13v4a2 2 0 0 0 2 2h2' },
-    { title: 'MONEY BACK GUARANTEE', line: 'We return money within 30 days', icon: 'M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z M9 12l2 2 4-4' },
+    { title: 'MONEY BACK GUARANTEE', line: 'We return money within 14 days', icon: 'M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z M9 12l2 2 4-4' },
   ];
 
   constructor() {
