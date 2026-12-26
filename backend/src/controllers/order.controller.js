@@ -8,6 +8,7 @@ const asyncHandler = require('../utils/asyncHandler');
 const env = require('../config/env');
 const { calculateTotals } = require('../services/pricing');
 const payments = require('../services/payments');
+const { sendOrderConfirmation } = require('../services/orderMailer');
 
 function resolveShippingAddress(req) {
   const { addressId, shippingAddress } = req.body;
@@ -136,6 +137,12 @@ const createOrder = asyncHandler(async (req, res) => {
     // The card flow clears the ordered lines when the payment is confirmed.
     if (fromCart && provider.method === 'cod') {
       await Cart.updateOne({ user: req.user.id }, { $set: { items: [] } });
+    }
+
+    // Cash on delivery is confirmed now, so the buyer gets the confirmation here.
+    // A card order is confirmed by the payment webhook instead.
+    if (provider.method === 'cod') {
+      await sendOrderConfirmation(order);
     }
 
     res.status(201).json({

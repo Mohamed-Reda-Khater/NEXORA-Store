@@ -7,6 +7,7 @@ const Cart = require('../models/Cart');
 const Order = require('../models/Order');
 const Review = require('../models/Review');
 const deleteAccount = require('../services/deleteAccount');
+const payments = require('../services/payments');
 const ApiError = require('../utils/ApiError');
 const asyncHandler = require('../utils/asyncHandler');
 
@@ -370,12 +371,26 @@ const updateOrderStatus = asyncHandler(async (req, res) => {
 
   // Cancelling puts the reserved stock back on the shelf.
   if (status === 'cancelled') {
+    // A paid card order is refunded through Stripe for real. If that fails the
+    // cancellation is refused, because telling the buyer "refunded" when the
+    // money never moved is worse than making the admin try again.
+    if (order.paymentStatus === 'paid' && order.paymentMethod === 'card') {
+      const refund = await payments.getProvider('card').refund(order);
+      order.paymentStatus = 'refunded';
+      order.statusHistory.push({
+        status: 'cancelled',
+        at: new Date(),
+        note: `${note ? note + ' - ' : ''}Refunded through Stripe (${refund.refundId})`,
+      });
+    } else if (order.paymentStatus === 'paid') {
+      order.paymentStatus = 'refunded';
+    }
+
     await Promise.all(
       order.items.map((item) =>
         Product.updateOne({ _id: item.product }, { $inc: { stock: item.quantity } })
       )
     );
-    if (order.paymentStatus === 'paid') order.paymentStatus = 'refunded';
   }
 
   // Cash on delivery is collected on delivery, so that is when it counts as paid.
@@ -384,7 +399,8 @@ const updateOrderStatus = asyncHandler(async (req, res) => {
   }
 
   order.status = status;
-  order.statusHistory.push({ status, at: new Date(), note });
+  const refundNote = order.statusHistory.some((entry) => entry.status === 'cancelled');
+  if (!refundNote) order.statusHistory.push({ status, at: new Date(), note });
   await order.save();
 
   res.json({ order: order.toJSON() });

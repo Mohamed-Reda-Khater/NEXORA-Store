@@ -6,6 +6,7 @@
  */
 const mongoose = require('mongoose');
 const Order = require('../models/Order');
+const { sendOrderConfirmation } = require('../services/orderMailer');
 const Cart = require('../models/Cart');
 const Product = require('../models/Product');
 const ApiError = require('../utils/ApiError');
@@ -73,6 +74,8 @@ async function markOrderPaid(order, session) {
   }
   await order.save();
   await clearOrderedItemsFromCart(order);
+  // The card payment is the confirmation point for these orders.
+  await sendOrderConfirmation(order);
   return order;
 }
 
