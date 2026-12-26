@@ -48,7 +48,7 @@ export interface FilterState {
           </span>
           <span class="filter-option__label">{{ ('In stock only' | t) }}</span>
           @if (facets(); as data) {
-            <span class="filter-option__count">{{ data.inStockCount }}</span>
+            <span class="filter-option__count">{{ data.inStockCount | num }}</span>
           }
         </button>
       </section>
