@@ -269,7 +269,11 @@ import { FmtDatePipe } from '../../core/i18n/fmt-date.pipe';
                         [attr.placeholder]="'What did you like or dislike?' | t"
                       ></textarea>
                       @if (reviewForm.controls.comment.invalid && reviewForm.controls.comment.touched) {
+                      @if (reviewForm.controls.comment.hasError('required')) {
+                        <p class="field-error">{{ ('Please write a few words about the product.' | t) }}</p>
+                      } @else {
                         <p class="field-error">{{ ('Keep it under 1000 characters.' | t) }}</p>
+                      }
                       }
                     </div>
 
@@ -375,7 +379,7 @@ export class ProductDetailPage {
   protected readonly reviewForm = this.fb.group({
     rating: [5, [Validators.required, Validators.min(1), Validators.max(5)]],
     title: ['', [Validators.maxLength(100)]],
-    comment: ['', [Validators.maxLength(1000)]],
+    comment: ['', [Validators.required, Validators.maxLength(1000)]],
   });
 
   protected readonly inWishlist = computed(() => {
