@@ -300,9 +300,9 @@ import { NumPipe, ProductNamePipe } from '../../core/i18n/catalogue.pipes';
               </button>
               <p class="mt-3 text-center text-[13px] text-muted">
                 @if (paymentMethod() === 'card') {
-                  {{ 'You will be redirected to Stripe to pay {total} securely.' | t: { total: (cart()!.total | money) } }}
+                  {{ 'You will be redirected to Stripe to pay {total} securely.' | t: { total: (displayTotal() | money) } }}
                 } @else {
-                  {{ 'You will pay {total} on delivery.' | t: { total: (cart()!.total | money) } }}
+                  {{ 'You will pay {total} on delivery.' | t: { total: (displayTotal() | money) } }}
                 }
               </p>
             </div>
