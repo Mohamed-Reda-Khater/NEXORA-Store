@@ -191,6 +191,14 @@ function passwordsMatch(control: AbstractControl): ValidationErrors | null {
 
             <div class="mt-8 flex flex-wrap items-center justify-end gap-8">
               <button type="button" class="text-[16px]" (click)="cancel()">{{ ('Cancel' | t) }}</button>
+              @if (accountNotice(); as notice) {
+                <p
+                  class="mb-4 rounded-[4px] px-3 py-2 text-[14px]"
+                  [class]="notice.kind === 'ok' ? 'bg-emerald-50 text-emerald-700' : 'bg-tangerine/10 text-tangerine'"
+                >
+                  {{ notice.text }}
+                </p>
+              }
               <button type="submit" class="btn-accent" [disabled]="saving()">
                 {{ saving() ? ('Saving…' | t) : ('Save Changes' | t) }}
               </button>
@@ -432,6 +440,8 @@ export class AccountPage {
   protected readonly showForm = signal(false);
   protected readonly editingId = signal<string | null>(null);
   protected readonly saving = signal(false);
+  /** Inline result of a profile or password save, shown on the form itself. */
+  protected readonly accountNotice = signal<{ kind: 'ok' | 'error'; text: string } | null>(null);
   protected readonly avatarBusy = signal(false);
   protected readonly avatarPreview = signal<string | null>(null);
   protected readonly avatarError = signal<string | null>(null);
@@ -533,9 +543,17 @@ export class AccountPage {
             next: () => {
               this.saving.set(false);
               this.accountForm.patchValue({ currentPassword: '', newPassword: '', confirmPassword: '' });
-              this.toast.success(this.i18n.t('Profile and password updated'));
+              const done = this.i18n.t('Profile and password updated');
+              this.accountNotice.set({ kind: 'ok', text: done });
+              this.toast.success(done);
             },
-            error: () => this.saving.set(false),
+            error: (error: { message?: string }) => {
+              this.saving.set(false);
+              // A wrong current password has to say so on the form itself.
+              const text = this.i18n.t(error?.message ?? 'Could not change the password.');
+              this.accountNotice.set({ kind: 'error', text });
+              this.toast.error(text);
+            },
           });
       },
       error: () => this.saving.set(false),
