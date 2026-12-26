@@ -30,7 +30,7 @@ import { ProductNamePipe, CategoryNamePipe, NumPipe } from '../../core/i18n/cata
       <div>
         <p class="admin-eyebrow">{{ ('Catalogue' | t) }}</p>
         <h1 class="admin-title mt-2">{{ ('Products' | t) }}</h1>
-        <p class="mt-2 text-[13px] text-ink/50">{{ '{count} products in the catalogue.' | t: { count: total() } }}</p>
+        <p class="mt-2 text-[13px] text-ink/50">{{ (total() === 1 ? '{count} product in the catalogue.' : '{count} products in the catalogue.') | t: { count: total() } }}</p>
       </div>
       <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
         <form (submit)="search($event)" class="flex min-w-0 flex-1 items-center gap-2 sm:flex-none">
@@ -98,7 +98,7 @@ import { ProductNamePipe, CategoryNamePipe, NumPipe } from '../../core/i18n/cata
                   <div class="flex justify-end gap-3 text-sm">
                     <a [routerLink]="['/products', product.slug]" class="text-ink/50 hover:text-ink">{{ ('View' | t) }}</a>
                     <a [routerLink]="['/admin/products', product._id, 'edit']" class="text-ink/60 hover:text-ink">{{ ('Edit' | t) }}</a>
-                    <button type="button" class="text-ink/50 hover:text-tangerine" (click)="remove(product)">
+                    <button type="button" class="text-ink/50 hover:text-tangerine" (click)="askRemove(product)">
                       {{ ('Delete' | t) }}
                     </button>
                   </div>
@@ -111,6 +111,17 @@ import { ProductNamePipe, CategoryNamePipe, NumPipe } from '../../core/i18n/cata
             }
           </tbody>
         </table>
+
+        @if (pendingDelete(); as doomed) {
+          <div class="mt-4 rounded-[4px] border border-tangerine/40 bg-tangerine/5 p-4">
+            <p class="text-[15px] font-medium">{{ 'Delete "{name}"? This also removes its reviews.' | t: { name: doomed.name } }}</p>
+            <p class="mt-1 text-[13px] text-muted">{{ ('This cannot be undone.' | t) }}</p>
+            <div class="mt-3 flex gap-2">
+              <button type="button" class="btn-danger" (click)="remove(doomed)">{{ ('Delete' | t) }}</button>
+              <button type="button" class="btn-outline" (click)="cancelRemove()">{{ ('Cancel' | t) }}</button>
+            </div>
+          </div>
+        }
       </div>
 
       <div class="mt-6">
@@ -125,6 +136,8 @@ export class AdminProductsPage {
   private readonly toast = inject(ToastService);
 
   protected readonly products = signal<Product[]>([]);
+  /** The product waiting for a delete confirmation, so the prompt can be Arabic. */
+  protected readonly pendingDelete = signal<Product | null>(null);
   protected readonly loading = signal(true);
   protected readonly page = signal(1);
   protected readonly totalPages = signal(1);
@@ -158,9 +171,19 @@ export class AdminProductsPage {
     return fileUrl(product.images[0]);
   }
 
-  protected remove(product: Product): void {
-    if (!confirm(`Delete "${product.name}"? This also removes its reviews.`)) return;
-    this.admin.deleteProduct(product._id).subscribe({
+  protected askRemove(product: Product): void {
+    this.pendingDelete.set(product);
+  }
+
+  protected cancelRemove(): void {
+    this.pendingDelete.set(null);
+  }
+
+  protected remove(product?: Product): void {
+    const target = product ?? this.pendingDelete();
+    if (!target) return;
+    this.pendingDelete.set(null);
+    this.admin.deleteProduct(target._id).subscribe({
       next: () => {
         this.toast.success(this.i18n.t('Product deleted'));
         this.load(this.page());
