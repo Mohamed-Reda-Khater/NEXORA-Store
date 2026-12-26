@@ -19,10 +19,13 @@ async function save({ buffer, filename, mimeType }) {
   return { id: String(doc._id), url: `/api/files/${doc._id}` };
 }
 
-/** The stored image, or null when the id is unknown. */
-function find(id) {
-  if (!id || !/^[a-f0-9]{24}$/i.test(String(id))) return Promise.resolve(null);
-  return StoredFile.findById(id).lean();
+/** The stored image, or null when the id is unknown. `data` is always a Buffer. */
+async function find(id) {
+  if (!id || !/^[a-f0-9]{24}$/i.test(String(id))) return null;
+  const doc = await StoredFile.findById(id).lean();
+  if (!doc) return null;
+  const raw = doc.data;
+  return { ...doc, data: Buffer.isBuffer(raw) ? raw : Buffer.from(raw.buffer || raw.value?.() || raw) };
 }
 
 module.exports = { save, find, remove };
