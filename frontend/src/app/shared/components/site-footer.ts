@@ -3,13 +3,14 @@ import { HttpClient } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { TPipe } from '../../core/i18n/t.pipe';
 import { environment } from '../../../environments/environment';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-site-footer',
   imports: [RouterLink, TPipe],
   template: `
     <footer class="mt-20 bg-ink text-white">
-      <div class="container-page grid grid-cols-2 gap-x-5 gap-y-8 py-10 sm:grid-cols-2 sm:gap-10 sm:py-14 lg:grid-cols-5 lg:gap-8">
+      <div class="container-page grid grid-cols-2 gap-x-5 gap-y-8 py-10 sm:grid-cols-2 sm:gap-10 sm:py-14 lg:grid-cols-4 lg:gap-8">
         <div class="col-span-2 lg:col-span-1">
           <p class="font-display text-[24px] font-bold leading-none">NEXORA</p>
           <p class="mt-4 text-[16px] font-medium sm:mt-6 sm:text-[20px]">{{ ('Subscribe' | t) }}</p>
@@ -52,8 +53,12 @@ import { environment } from '../../../environments/environment';
         <div>
           <h2 class="text-[16px] font-medium sm:text-[20px]">{{ ('Account' | t) }}</h2>
           <ul class="mt-2.5 space-y-2 text-[14px] sm:mt-4 sm:space-y-4 sm:text-[16px]">
-            <li><a routerLink="/account" class="hover:underline">{{ ('My Account' | t) }}</a></li>
-            <li><a routerLink="/login" class="hover:underline">{{ ('Login / Register' | t) }}</a></li>
+            @if (auth.isLoggedIn()) {
+              <li><a routerLink="/account" class="hover:underline">{{ ('My Account' | t) }}</a></li>
+              <li><a routerLink="/orders" class="hover:underline">{{ ('My Orders' | t) }}</a></li>
+            } @else {
+              <li><a routerLink="/login" class="hover:underline">{{ ('Login / Register' | t) }}</a></li>
+            }
             <li><a routerLink="/cart" class="hover:underline">{{ ('Cart' | t) }}</a></li>
             <li><a routerLink="/wishlist" class="hover:underline">{{ ('Wishlist' | t) }}</a></li>
             <li><a routerLink="/products" class="hover:underline">{{ ('Shop' | t) }}</a></li>
@@ -70,32 +75,6 @@ import { environment } from '../../../environments/environment';
           </ul>
         </div>
 
-        <div class="col-span-2 lg:col-span-1">
-          <h2 class="text-[16px] font-medium sm:text-[20px]">{{ ('Download App' | t) }}</h2>
-          <p class="mt-2 text-[12px] text-white/70 sm:mt-4">{{ ('Save 3 EGP with App New User Only' | t) }}</p>
-          <div class="mt-3 flex flex-wrap items-center gap-3">
-            <div class="grid h-[80px] w-[80px] shrink-0 grid-cols-5 grid-rows-5 gap-[2px] rounded-[2px] bg-white p-[6px]" aria-hidden="true">
-              @for (cell of qrCells; track $index) {
-                <span class="block" [class.bg-ink]="cell"></span>
-              }
-            </div>
-            <div class="grid gap-2 text-[10px]">
-              <span class="flex items-center gap-1 rounded-[4px] border border-white/60 px-2 py-1">
-                <svg viewBox="0 0 24 24" class="h-4 w-4" fill="currentColor" aria-hidden="true">
-                  <path d="M4 3.5v17l9-8.5-9-8.5zM15 9.2l3.2 1.8c.9.5.9 1.5 0 2L15 14.8l-2.4-2.8L15 9.2z" />
-                </svg>
-                {{ ('Google Play' | t) }}
-              </span>
-              <span class="flex items-center gap-1 rounded-[4px] border border-white/60 px-2 py-1">
-                <svg viewBox="0 0 24 24" class="h-4 w-4" fill="currentColor" aria-hidden="true">
-                  <path d="M16.4 12.9c0-2 1.6-3 1.7-3.1-.9-1.4-2.4-1.6-2.9-1.6-1.2-.1-2.4.7-3 .7-.6 0-1.6-.7-2.6-.7-1.3 0-2.6.8-3.3 2-1.4 2.4-.4 6 1 8 .7 1 1.5 2 2.5 2 1 0 1.4-.6 2.6-.6 1.2 0 1.6.6 2.6.6 1.1 0 1.8-1 2.5-2 .5-.7.8-1.4 1-1.8-2.2-.8-2.1-3.4-2.1-3.5zM14.5 6.7c.5-.6.9-1.5.8-2.4-.8.1-1.8.5-2.4 1.2-.5.6-1 1.5-.8 2.3.9.1 1.8-.5 2.4-1.1z" />
-                </svg>
-                {{ ('App Store' | t) }}
-              </span>
-            </div>
-          </div>
-          <p class="mt-3 text-[11px] text-white/50">{{ ('Our app is on the way.' | t) }}</p>
-        </div>
       </div>
 
       <div class="border-t border-white/20">
@@ -108,6 +87,7 @@ import { environment } from '../../../environments/environment';
 })
 export class SiteFooter {
   private readonly http = inject(HttpClient);
+  protected readonly auth = inject(AuthService);
 
   protected readonly email = signal('');
   protected readonly busy = signal(false);
