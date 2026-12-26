@@ -261,7 +261,47 @@ async function sendViaScript(url, { to, subject, text, html, replyTo }) {
   return { mode: 'script', delivered: true };
 }
 
+/** The Vercel mail relay: the only path that can reach Gmail over SMTP. */
+function mailFunctionUrl() {
+  return process.env.MAIL_FUNCTION_URL || 'https://nexora-store-eg.vercel.app/api/mail';
+}
+
+async function sendViaFunction({ to, subject, text, html, replyTo }) {
+  const secret = process.env.MAIL_SHARED_SECRET || '';
+  if (!secret) throw new Error('MAIL_SHARED_SECRET is not set');
+  const user = env.smtpUser || process.env.SMTP_USER || '';
+  const pass = env.smtpPass || process.env.SMTP_PASS || '';
+  if (!user || !pass) throw new Error('SMTP_USER / SMTP_PASS are not set');
+  const from = parseFrom(env.mailFrom);
+  const response = await fetch(mailFunctionUrl(), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-mail-secret': secret },
+    body: JSON.stringify({
+      to,
+      subject,
+      text: text || '',
+      html: html || '',
+      fromName: from.name || 'NEXORA Store',
+      replyTo: replyTo || from.email || '',
+      user,
+      pass,
+    }),
+    signal: AbortSignal.timeout(20000),
+  });
+  const body = await response.text();
+  if (!response.ok) throw new Error(`mail function ${response.status}: ${body.slice(0, 200)}`);
+  remember({ to, subject, text, replyTo: replyTo || '' });
+  return { mode: 'function', delivered: true };
+}
+
 async function sendViaApi({ to, subject, text, html, replyTo }) {
+  // The Vercel function first: Lambda is the only place SMTP is not blocked.
+  try {
+    return await sendViaFunction({ to, subject, text, html, replyTo });
+  } catch (error) {
+    console.error('[mailer] Vercel mail function failed:', error.message);
+  }
+
   // Gmail over HTTPS: a refresh token for the store's own mailbox, so nothing
   // touches an SMTP port and no domain has to be verified.
   const refreshToken = await mailTokenFromDb();
