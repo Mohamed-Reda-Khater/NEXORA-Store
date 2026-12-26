@@ -50,7 +50,7 @@ function charPattern(ch) {
 }
 
 /** Optional diacritics and tatweel may sit after any letter. */
-const OPTIONAL_MARKS = '[\\u0610-\\u061A\\u064B-\\u065F\\u0670\\u06D6-\\u06ED\\u0640]*';
+const OPTIONAL_MARKS = '[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]*';
 
 function arabicAwareRegex(term) {
   const cleaned = String(term == null ? '' : term).replace(DIACRITICS, '').trim();
