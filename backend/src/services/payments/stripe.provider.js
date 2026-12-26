@@ -18,6 +18,7 @@
  */
 const env = require('../../config/env');
 const ApiError = require('../../utils/ApiError');
+const { stripeCustomerFor } = require('./stripe-customer');
 
 let sdkClient = null;
 let injectedClient = null;
@@ -147,6 +148,7 @@ module.exports = {
     }
 
     const metadata = { orderId: String(order._id), orderNumber: order.orderNumber };
+    const billing = await stripeCustomerFor(stripe, order, context);
     const session = await stripe.checkout.sessions.create({
       mode: 'payment',
       // Card only, and Link switched off for the session: the customer types
@@ -160,7 +162,7 @@ module.exports = {
       success_url: successUrl(),
       cancel_url: cancelUrl(),
       client_reference_id: String(order._id),
-      customer_email: context.customerEmail || undefined,
+      ...(billing.customer ? billing : { customer_email: context.customerEmail || undefined }),
       metadata,
       payment_intent_data: { metadata },
     });
