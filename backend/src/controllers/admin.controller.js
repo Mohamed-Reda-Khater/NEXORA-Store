@@ -113,7 +113,9 @@ const getStats = asyncHandler(async (_req, res) => {
   const paidOrders = revenueAgg[0] ? revenueAgg[0].count : 0;
 
   const percentChange = (current, previous) => {
-    if (!previous) return current > 0 ? 100 : 0;
+    // Nothing to compare against: the dashboard shows this as "new" rather
+    // than inventing a +100% jump.
+    if (!previous) return current > 0 ? null : 0;
     return Math.round(((current - previous) / previous) * 100);
   };
 
