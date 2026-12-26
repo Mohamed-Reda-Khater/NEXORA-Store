@@ -209,6 +209,7 @@ import { NumPipe, ProductNamePipe } from '../../core/i18n/catalogue.pipes';
                       <span class="font-medium text-ink">{{ ('Pay by card' | t) }}</span>
                       <span class="mt-0.5 block text-stone-600">
                         {{ ('You will be redirected to the Stripe checkout page to pay securely.' | t) }}
+                        <span class="mt-1 block text-xs text-stone-500">{{ ('On the Stripe page, set the billing country to Egypt. Then no ZIP code is needed.' | t) }}</span>
                       </span>
                     </span>
                   </label>
