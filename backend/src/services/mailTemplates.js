@@ -220,4 +220,67 @@ function contactMessage({ name, email, phone, subject, message, reference, recei
   return { subject: subjectLine, text, html };
 }
 
-module.exports = { verificationEmail, resetEmail, welcomeEmail, passwordChangedEmail, contactMessage };
+/**
+ * Sent once an order is placed and confirmed: for cash on delivery right away,
+ * for a card order the moment Stripe confirms the payment. Lists what was
+ * ordered, the total and the delivery address, in English and Arabic.
+ */
+function orderConfirmationEmail({ name, order, storeUrl }) {
+  const who = name || 'there';
+  const currency = order.currency || 'EGP';
+  const money = (value) => `${currency} ${Number(value || 0).toLocaleString('en-EG', { maximumFractionDigits: 2 })}`;
+  const lines = (order.items || []).map((item) => `${item.quantity} x ${item.name} — ${money(item.lineTotal)}`);
+  const address = order.shippingAddress || {};
+  const addressLine = [address.line1, address.city, address.governorate, address.postalCode]
+    .filter(Boolean)
+    .join(', ');
+  const paid = order.paymentStatus === 'paid';
+  const method = order.paymentMethod === 'card' ? 'Card (Stripe)' : 'Cash on delivery';
+
+  const subject = `Your NEXORA order ${order.orderNumber} is confirmed`;
+  const text = [
+    `Hello ${who},`,
+    '',
+    `Thank you. Your order ${order.orderNumber} is confirmed.`,
+    '',
+    ...lines,
+    '',
+    `Subtotal: ${money(order.subtotal)}`,
+    `Delivery: ${order.shippingFee > 0 ? money(order.shippingFee) : 'Free'}`,
+    `Total: ${money(order.total)}`,
+    '',
+    `Payment: ${method}${paid ? ' - paid' : ' - pay the courier when the order arrives'}`,
+    addressLine ? `Deliver to: ${addressLine}` : '',
+    storeUrl ? `Track it here: ${storeUrl}/orders` : '',
+    '',
+    '---',
+    '',
+    `مرحبًا ${who}،`,
+    '',
+    `شكرًا لك. تم تأكيد طلبك ${order.orderNumber}.`,
+    ...lines,
+    `الإجمالي: ${money(order.total)}`,
+    `طريقة الدفع: ${order.paymentMethod === 'card' ? 'بطاقة (Stripe)' : 'الدفع عند الاستلام'}`,
+    '',
+    'NEXORA',
+  ]
+    .filter((line) => line !== '')
+    .join('\n');
+
+  const html = wrap(`Order ${escapeHtml(order.orderNumber)} is confirmed`, [
+    `Hello ${escapeHtml(who)},`,
+    `Thank you. Your order <strong>${escapeHtml(order.orderNumber)}</strong> is confirmed.`,
+    ...lines.map((line) => escapeHtml(line)),
+    `<strong>Total: ${escapeHtml(money(order.total))}</strong>`,
+    `Payment: ${escapeHtml(method)}${paid ? ' - paid' : ' - pay the courier when the order arrives'}`,
+    addressLine ? `Deliver to: ${escapeHtml(addressLine)}` : '',
+    storeUrl ? `<a href="${storeUrl}/orders" style="color:#c8452d">Track your order</a>` : '',
+    '<span style="display:block;border-top:1px solid #e6e2dc;margin:18px 0"></span>',
+    `مرحبًا ${escapeHtml(who)}، تم تأكيد طلبك ${escapeHtml(order.orderNumber)} بإجمالي ${escapeHtml(money(order.total))}.`,
+  ]);
+
+  return { subject, text, html };
+}
+
+module.exports = { verificationEmail, resetEmail, welcomeEmail, passwordChangedEmail, contactMessage, orderConfirmationEmail };
+
