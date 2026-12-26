@@ -169,9 +169,22 @@ import { FmtDatePipe } from '../../core/i18n/fmt-date.pipe';
             }
 
             @if (canCancel(item)) {
-              <button type="button" class="btn-danger w-full" [disabled]="cancelling()" (click)="cancel(item)">
-                {{ cancelling() ? ('Cancelling…' | t) : ('Cancel this order' | t) }}
-              </button>
+              @if (confirmCancel()) {
+                <div class="rounded-[4px] border border-tangerine/40 bg-tangerine/5 p-3">
+                  <p class="text-[14px] font-medium">{{ 'Cancel order {number}?' | t: { number: item.orderNumber } }}</p>
+                  <p class="mt-1 text-[13px] text-muted">{{ ('This cannot be undone.' | t) }}</p>
+                  <div class="mt-3 flex gap-2">
+                    <button type="button" class="btn-danger flex-1" [disabled]="cancelling()" (click)="cancel(item)">
+                      {{ cancelling() ? ('Cancelling…' | t) : ('Cancel this order' | t) }}
+                    </button>
+                    <button type="button" class="btn-outline flex-1" (click)="confirmCancel.set(false)">{{ ('Keep it' | t) }}</button>
+                  </div>
+                </div>
+              } @else {
+                <button type="button" class="btn-danger w-full" (click)="confirmCancel.set(true)">
+                  {{ ('Cancel this order' | t) }}
+                </button>
+              }
               @if (cancelError()) {
                 <p class="mt-2 rounded-[4px] bg-tangerine/10 px-3 py-2 text-[13px] text-tangerine">{{ cancelError() }}</p>
               }
@@ -198,6 +211,8 @@ export class OrderDetailPage {
   protected readonly loading = signal(true);
   protected readonly cancelling = signal(false);
   protected readonly cancelError = signal('');
+  /** True while the in-page cancel confirmation is showing. */
+  protected readonly confirmCancel = signal(false);
   protected readonly returnRequest = signal<ReturnRequest | null>(null);
   protected readonly returnable = signal(false);
   protected readonly returnReason = signal('');
@@ -279,8 +294,7 @@ export class OrderDetailPage {
   }
 
   protected cancel(order: Order): void {
-    if (!confirm(`Cancel order ${order.orderNumber}? This cannot be undone.`)) return;
-
+    this.confirmCancel.set(false);
     this.cancelling.set(true);
     this.cancelError.set('');
     this.orderService.cancel(order._id).subscribe({
