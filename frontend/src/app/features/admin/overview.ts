@@ -14,7 +14,9 @@ import { FmtDatePipe } from '../../core/i18n/fmt-date.pipe';
 interface KpiCard {
   label: string;
   value: string;
-  change?: number | null;
+  change?: number;
+  /** True when there was no previous month to compare against. */
+  isNew?: boolean;
   hint?: string;
 }
 
@@ -52,7 +54,13 @@ interface ChartPoint extends RevenuePoint {
               {{ card.value }}
             </p>
             <div class="mt-4 flex items-center gap-2 text-[12px]">
-              @if (card.change !== undefined) {
+              @if (card.isNew) {
+                <span class="inline-flex items-center gap-1 rounded-[3px] bg-ink/5 px-1.5 py-0.5 font-semibold text-ink">
+                  <span aria-hidden="true">•</span>
+                  {{ ('New' | t) }}
+                </span>
+                <span class="text-ink/40">{{ ('vs last month' | t) }}</span>
+              } @else if (card.change !== undefined) {
                 <span
                   class="inline-flex items-center gap-1 rounded-[3px] px-1.5 py-0.5 font-semibold"
                   [class.bg-ink/5]="card.change > 0"
@@ -63,11 +71,7 @@ interface ChartPoint extends RevenuePoint {
                   [class.text-tangerine]="card.change < 0"
                 >
                   <span aria-hidden="true">{{ card.change > 0 ? '▲' : card.change < 0 ? '▼' : '•' }}</span>
-                  @if (card.change === null) {
-                    {{ ('New' | t) }}
-                  } @else {
-                    {{ card.change > 0 ? '+' : '' }}{{ card.change | num }}%
-                  }
+                  {{ card.change > 0 ? '+' : '' }}{{ card.change | num }}%
                 </span>
                 <span class="text-ink/40">{{ ('vs last month' | t) }}</span>
               } @else {
@@ -273,13 +277,15 @@ export class AdminOverviewPage {
       {
         label: 'Revenue this month',
         value: this.i18n.price(stats.revenueThisMonth),
-        change: stats.revenueChange,
+        change: typeof stats.revenueChange === 'number' ? stats.revenueChange : undefined,
+        isNew: stats.revenueChange === null,
         hint: this.i18n.t('{amount} all time', { amount: this.i18n.price(stats.revenue) }),
       },
       {
         label: 'Orders',
         value: this.i18n.num(stats.orders),
-        change: stats.ordersChange,
+        change: typeof stats.ordersChange === 'number' ? stats.ordersChange : undefined,
+        isNew: stats.ordersChange === null,
         hint: this.i18n.t('{open} open · {month} this month', {
           open: this.i18n.num(stats.openOrders),
           month: this.i18n.num(stats.ordersThisMonth),
@@ -288,7 +294,8 @@ export class AdminOverviewPage {
       {
         label: 'Customers',
         value: this.i18n.num(stats.customers),
-        change: stats.customersChange,
+        change: typeof stats.customersChange === 'number' ? stats.customersChange : undefined,
+        isNew: stats.customersChange === null,
         hint: this.i18n.t('{count} new this month', { count: this.i18n.num(stats.newCustomers) }),
       },
       {

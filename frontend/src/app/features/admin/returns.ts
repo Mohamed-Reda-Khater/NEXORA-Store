@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { TPipe } from '../../core/i18n/t.pipe';
 import { MoneyPipe } from '../../core/pipes/money.pipe';
-import { ProductNamePipe, NumPipe } from '../../core/i18n/catalogue.pipes';
+import { NumPipe } from '../../core/i18n/catalogue.pipes';
 import { ToastService } from '../../core/services/toast.service';
 import { I18n } from '../../core/i18n/i18n.service';
 
@@ -21,7 +21,7 @@ interface AdminReturn {
 
 @Component({
   selector: 'app-admin-returns-page',
-  imports: [TPipe, MoneyPipe, ProductNamePipe, NumPipe],
+  imports: [TPipe, MoneyPipe, NumPipe],
   template: `
     <div class="px-4 py-6 sm:px-8">
       <h1 class="font-display text-[28px] font-medium">{{ ('Returns' | t) }}</h1>
@@ -55,7 +55,7 @@ interface AdminReturn {
                   <td class="max-w-[260px] px-4 py-3">{{ item.reason }}</td>
                   <td class="px-4 py-3">
                     @for (line of item.items; track line.name) {
-                      <span class="block">{{ line.quantity | num }} × {{ line.name | productName }}</span>
+                      <span class="block">{{ line.quantity | num }} × {{ line.name }}</span>
                     }
                   </td>
                   <td class="px-4 py-3">
