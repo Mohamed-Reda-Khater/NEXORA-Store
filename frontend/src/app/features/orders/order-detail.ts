@@ -172,6 +172,9 @@ import { FmtDatePipe } from '../../core/i18n/fmt-date.pipe';
               <button type="button" class="btn-danger w-full" [disabled]="cancelling()" (click)="cancel(item)">
                 {{ cancelling() ? ('Cancelling…' | t) : ('Cancel this order' | t) }}
               </button>
+              @if (cancelError()) {
+                <p class="mt-2 rounded-[4px] bg-tangerine/10 px-3 py-2 text-[13px] text-tangerine">{{ cancelError() }}</p>
+              }
             }
           </aside>
         </div>
@@ -194,6 +197,7 @@ export class OrderDetailPage {
   protected readonly order = signal<Order | null>(null);
   protected readonly loading = signal(true);
   protected readonly cancelling = signal(false);
+  protected readonly cancelError = signal('');
   protected readonly returnRequest = signal<ReturnRequest | null>(null);
   protected readonly returnable = signal(false);
   protected readonly returnReason = signal('');
@@ -278,6 +282,7 @@ export class OrderDetailPage {
     if (!confirm(`Cancel order ${order.orderNumber}? This cannot be undone.`)) return;
 
     this.cancelling.set(true);
+    this.cancelError.set('');
     this.orderService.cancel(order._id).subscribe({
       next: (response) => {
         this.cancelling.set(false);
@@ -286,9 +291,12 @@ export class OrderDetailPage {
       },
       error: (error: { message?: string }) => {
         this.cancelling.set(false);
-        // The API explains why (a paid order must be refunded, not cancelled);
-        // show it instead of failing silently.
-        this.toast.error(error?.message ?? this.i18n.t('Something went wrong. Please try again.'));
+        // The API explains why (a paid order must be refunded, not cancelled).
+        // Show it inline as well as in a toast, so it is visible even if the
+        // toast is missed or the page is scrolled.
+        const message = error?.message ?? this.i18n.t('Something went wrong. Please try again.');
+        this.cancelError.set(message);
+        this.toast.error(message);
       },
     });
   }
