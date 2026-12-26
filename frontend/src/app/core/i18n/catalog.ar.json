@@ -716,5 +716,9 @@
  "That code is not valid any more.": "هذا الكود لم يعد صالحًا.",
  "Code applied: {percent}% off.": "تم تطبيق الكود: خصم {percent}٪.",
  "Return updated": "تم تحديث المرتجع",
- "Could not update the return.": "تعذّر تحديث المرتجع."
+ "Could not update the return.": "تعذّر تحديث المرتجع.",
+ "Delete the {label} address?": "حذف عنوان {label}؟",
+ "This cannot be undone.": "لا يمكن التراجع عن هذا.",
+ "If that email is registered, a reset link is on its way.": "إذا كان هذا البريد مسجّلًا، فرابط إعادة التعيين في طريقه إليك.",
+ "Could not send the reset link.": "تعذّر إرسال رابط إعادة التعيين."
 }
