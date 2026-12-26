@@ -142,6 +142,11 @@ module.exports = {
     const metadata = { orderId: String(order._id), orderNumber: order.orderNumber };
     const session = await stripe.checkout.sessions.create({
       mode: 'payment',
+      // Card only, and Link switched off for the session: the customer types
+      // the card number on the Stripe page instead of being offered the Link
+      // one-click wallet (which hides the card fields behind "Pay with Link").
+      payment_method_types: ['card'],
+      wallet_options: { link: { display: 'never' } },
       line_items: lineItems(order),
       success_url: successUrl(),
       cancel_url: cancelUrl(),
