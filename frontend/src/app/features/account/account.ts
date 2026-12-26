@@ -144,14 +144,27 @@ function passwordsMatch(control: AbstractControl): ValidationErrors | null {
               @if (auth.user()?.passwordSet !== false) {
                 <div>
                   <label class="label" for="currentPassword">{{ ('Current password' | t) }}</label>
-                  <input
-                    id="currentPassword"
-                    type="password"
-                    class="input"
-                    formControlName="currentPassword"
-                    autocomplete="current-password"
-                    [attr.placeholder]="'Leave blank to keep your password' | t"
-                  />
+                  <div class="relative">
+                    <input
+                      id="currentPassword"
+                      [type]="revealCurrent() ? 'text' : 'password'"
+                      class="input pe-11"
+                      formControlName="currentPassword"
+                      autocomplete="current-password"
+                      [attr.placeholder]="'Leave blank to keep your password' | t"
+                    />
+                    <button
+                      type="button"
+                      class="absolute end-3 top-1/2 -translate-y-1/2 text-ink/40 hover:text-ink"
+                      [attr.aria-label]="(revealCurrent() ? 'Hide password' : 'Show password') | t"
+                      (click)="revealCurrent.set(!revealCurrent())"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-5 w-5">
+                        <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z" />
+                        <circle cx="12" cy="12" r="2.6" />
+                      </svg>
+                    </button>
+                  </div>
                 </div>
               } @else {
                 <p class="rounded-[4px] border border-line bg-cream px-3 py-2 text-[14px] text-muted">
@@ -160,26 +173,52 @@ function passwordsMatch(control: AbstractControl): ValidationErrors | null {
               }
               <div>
                 <label class="label" for="newPassword">{{ ('New password' | t) }}</label>
-                <input
-                  id="newPassword"
-                  type="password"
-                  class="input"
-                  formControlName="newPassword"
-                  autocomplete="new-password"
-                />
+                <div class="relative">
+                  <input
+                    id="newPassword"
+                    [type]="revealNew() ? 'text' : 'password'"
+                    class="input pe-11"
+                    formControlName="newPassword"
+                    autocomplete="new-password"
+                  />
+                  <button
+                    type="button"
+                    class="absolute end-3 top-1/2 -translate-y-1/2 text-ink/40 hover:text-ink"
+                    [attr.aria-label]="(revealNew() ? 'Hide password' : 'Show password') | t"
+                    (click)="revealNew.set(!revealNew())"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-5 w-5">
+                      <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z" />
+                      <circle cx="12" cy="12" r="2.6" />
+                    </svg>
+                  </button>
+                </div>
                 @if (accountForm.controls.newPassword.touched && accountForm.controls.newPassword.invalid) {
                   <p class="field-error">{{ ('Use at least 8 characters, including a letter and a number.' | t) }}</p>
                 }
               </div>
               <div>
                 <label class="label" for="confirmPassword">{{ ('Confirm new password' | t) }}</label>
-                <input
-                  id="confirmPassword"
-                  type="password"
-                  class="input"
-                  formControlName="confirmPassword"
-                  autocomplete="new-password"
-                />
+                <div class="relative">
+                  <input
+                    id="confirmPassword"
+                    [type]="revealConfirm() ? 'text' : 'password'"
+                    class="input pe-11"
+                    formControlName="confirmPassword"
+                    autocomplete="new-password"
+                  />
+                  <button
+                    type="button"
+                    class="absolute end-3 top-1/2 -translate-y-1/2 text-ink/40 hover:text-ink"
+                    [attr.aria-label]="(revealConfirm() ? 'Hide password' : 'Show password') | t"
+                    (click)="revealConfirm.set(!revealConfirm())"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-5 w-5">
+                      <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z" />
+                      <circle cx="12" cy="12" r="2.6" />
+                    </svg>
+                  </button>
+                </div>
                 @if (accountForm.hasError('passwordsMismatch') && accountForm.controls.confirmPassword.touched) {
                   <p class="field-error">{{ ('Passwords do not match.' | t) }}</p>
                 }
@@ -441,7 +480,7 @@ export class AccountPage {
   protected readonly editingId = signal<string | null>(null);
   protected readonly saving = signal(false);
   /** Inline result of a profile or password save, shown on the form itself. */
-  protected readonly accountNotice = signal<{ kind: 'ok' | 'error'; text: string } | null>(null);
+  protected readonly accountNotice = signal<{ kind: 'ok' | 'error'; text: string } | null>(null);\n  /** Eye toggles for the three password fields. */\n  protected readonly revealCurrent = signal(false);\n  protected readonly revealNew = signal(false);\n  protected readonly revealConfirm = signal(false);
   protected readonly avatarBusy = signal(false);
   protected readonly avatarPreview = signal<string | null>(null);
   protected readonly avatarError = signal<string | null>(null);
