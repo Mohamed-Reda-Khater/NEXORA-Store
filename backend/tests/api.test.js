@@ -1747,6 +1747,12 @@ async function main() {
     const file = await fetch(origin + uploaded.data.url);
     assert.equal(file.status, 200);
     assert.match(file.headers.get('content-type'), /image\/png/);
+    const served = Buffer.from(await file.arrayBuffer());
+    assert.deepEqual(
+      [...served.subarray(0, 8)],
+      [...PNG_1PX.subarray(0, 8)],
+      'the raw image bytes are served, not base64 text'
+    );
   });
 
   await test('non-image uploads are rejected', async () => {
