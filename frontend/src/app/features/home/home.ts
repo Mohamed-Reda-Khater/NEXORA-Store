@@ -49,18 +49,43 @@ const FALLBACK_ICON = 'M4 4h16v16H4z';
               </svg>
             </a>
 
-            <div class="mt-10 flex gap-3">
-              @for (slide of heroSlides(); track slide._id; let i = $index) {
-                <button
-                  type="button"
-                  (click)="showHero(i)"
-                  [attr.aria-label]="'Show ' + slide.name"
-                  class="h-3 w-3 rounded-full transition-colors"
-                  [class.bg-tangerine]="i === activeHero()"
-                  [class.bg-white]="i !== activeHero()"
-                  [class.opacity-40]="i !== activeHero()"
-                ></button>
-              }
+            <!-- Arrows sit either side of the slide dots: one before, one after. -->
+            <div class="mt-10 flex items-center gap-4">
+              <button
+                type="button"
+                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/40 text-white transition-colors hover:border-tangerine hover:bg-tangerine"
+                [attr.aria-label]="'Previous slide' | t"
+                (click)="prevHero()"
+              >
+                <svg viewBox="0 0 24 24" class="flip-rtl h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M15 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+
+              <div class="flex items-center gap-3">
+                @for (slide of heroSlides(); track slide._id; let i = $index) {
+                  <button
+                    type="button"
+                    (click)="showHero(i)"
+                    [attr.aria-label]="'Show ' + slide.name"
+                    class="h-3 w-3 rounded-full transition-colors"
+                    [class.bg-tangerine]="i === activeHero()"
+                    [class.bg-white]="i !== activeHero()"
+                    [class.opacity-40]="i !== activeHero()"
+                  ></button>
+                }
+              </div>
+
+              <button
+                type="button"
+                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/40 text-white transition-colors hover:border-tangerine hover:bg-tangerine"
+                [attr.aria-label]="'Next slide' | t"
+                (click)="nextHero()"
+              >
+                <svg viewBox="0 0 24 24" class="flip-rtl h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
             </div>
           </div>
 
@@ -104,28 +129,6 @@ const FALLBACK_ICON = 'M4 4h16v16H4z';
                   </p>
                 </div>
               }
-            </div>
-            <div class="hidden gap-2 sm:flex">
-              <button
-                type="button"
-                class="flex h-11 w-11 items-center justify-center rounded-full bg-cream text-ink transition-colors hover:bg-tangerine hover:text-white"
-                [attr.aria-label]="'Previous slide' | t"
-                (click)="prevHero()"
-              >
-                <svg viewBox="0 0 24 24" class="flip-rtl h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                  <path d="M15 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </button>
-              <button
-                type="button"
-                class="flex h-11 w-11 items-center justify-center rounded-full bg-cream text-ink transition-colors hover:bg-tangerine hover:text-white"
-                [attr.aria-label]="'Next slide' | t"
-                (click)="nextHero()"
-              >
-                <svg viewBox="0 0 24 24" class="flip-rtl h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                  <path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </button>
             </div>
           </div>
         </div>
