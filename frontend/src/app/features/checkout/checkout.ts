@@ -1,6 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { environment } from '../../../environments/environment';
 import { Address } from '../../core/models/user.model';
 import { CheckoutPayload, ShippingAddress } from '../../core/models/order.model';
 import { AddressService } from '../../core/services/address.service';
@@ -248,18 +250,43 @@ import { NumPipe, ProductNamePipe } from '../../core/i18n/catalogue.pipes';
                 }
               </ul>
 
+              <div class="mt-6 border-t border-line pt-4">
+                <label class="text-[14px] font-medium" for="coupon">{{ ('Discount code' | t) }}</label>
+                <div class="mt-2 flex gap-2">
+                  <input
+                    id="coupon"
+                    class="input"
+                    [value]="couponInput()"
+                    (input)="couponInput.set($any($event.target).value)"
+                    [attr.placeholder]="'Enter your code' | t"
+                  />
+                  <button type="button" class="btn-primary shrink-0 px-4" [disabled]="couponBusy()" (click)="applyCoupon()">
+                    {{ ('Apply' | t) }}
+                  </button>
+                </div>
+                @if (couponMessage()) {
+                  <p class="mt-2 text-[13px]" [class.text-tangerine]="!couponPercent()">{{ couponMessage() }}</p>
+                }
+              </div>
+
               <dl class="mt-6 space-y-4 border-t border-line pt-4 text-[16px]">
                 <div class="flex justify-between">
                   <dt>{{ ('Subtotal:' | t) }}</dt>
                   <dd>{{ cart()!.subtotal | money }}</dd>
                 </div>
+                @if (discountAmount() > 0) {
+                  <div class="flex justify-between text-tangerine">
+                    <dt>{{ ('Discount' | t) }} ({{ couponPercent() | num }}%)</dt>
+                    <dd>-{{ discountAmount() | money }}</dd>
+                  </div>
+                }
                 <div class="flex justify-between">
                   <dt>{{ ('Shipping:' | t) }}</dt>
                   <dd>{{ cart()!.shippingFee === 0 ? ('Free' | t) : (cart()!.shippingFee | money) }}</dd>
                 </div>
                 <div class="flex justify-between">
                   <dt>{{ ('Total:' | t) }}</dt>
-                  <dd class="font-medium">{{ cart()!.total | money }}</dd>
+                  <dd class="font-medium">{{ displayTotal() | money }}</dd>
                 </div>
               </dl>
 
@@ -294,6 +321,7 @@ export class CheckoutPage {
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
   private readonly fb = inject(FormBuilder);
+  private readonly http = inject(HttpClient);
 
   protected image(path: string): string {
     return fileUrl(path);
@@ -307,6 +335,45 @@ export class CheckoutPage {
   protected readonly submitting = signal(false);
   protected readonly error = signal<string | null>(null);
   /** Card is offered only when the API says Stripe is configured. */
+  protected readonly couponInput = signal('');
+  protected readonly couponPercent = signal(0);
+  protected readonly couponBusy = signal(false);
+  protected readonly couponMessage = signal('');
+
+  /** The saving in money, so the summary shows what the code takes off. */
+  protected readonly discountAmount = computed(() => {
+    const percent = this.couponPercent();
+    const subtotal = this.cart()?.subtotal ?? 0;
+    if (!percent || !subtotal) return 0;
+    return Math.round(subtotal * (percent / 100) * 100) / 100;
+  });
+
+  protected readonly displayTotal = computed(() => {
+    const cart = this.cart();
+    if (!cart) return 0;
+    return Math.round((cart.subtotal - this.discountAmount() + cart.shippingFee) * 100) / 100;
+  });
+
+  protected applyCoupon(): void {
+    const code = this.couponInput().trim().toUpperCase();
+    if (!code) return;
+    this.couponBusy.set(true);
+    this.couponMessage.set('');
+    this.http.get<{ code: string; percent: number }>(`${environment.apiUrl}/coupons/${encodeURIComponent(code)}`).subscribe({
+      next: (response) => {
+        this.couponBusy.set(false);
+        this.couponPercent.set(response.percent);
+        this.couponInput.set(response.code);
+        this.couponMessage.set(`Code applied: ${response.percent}% off.`);
+      },
+      error: (error: { message?: string }) => {
+        this.couponBusy.set(false);
+        this.couponPercent.set(0);
+        this.couponMessage.set(error?.message ?? 'That code is not valid.');
+      },
+    });
+  }
+
   protected readonly paymentMethods = signal<string[]>(['cod']);
   protected readonly paymentMethod = signal<'cod' | 'card'>('cod');
   protected readonly cardAvailable = computed(() => this.paymentMethods().includes('card'));
@@ -382,6 +449,7 @@ export class CheckoutPage {
       paymentMethod: this.paymentMethod(),
       customerNote: this.form.controls.customerNote.value ?? '',
     };
+    if (this.couponPercent() > 0) payload.couponCode = this.couponInput().trim().toUpperCase();
 
     const needsNewAddress = this.useNewAddress() || !this.selectedAddressId();
     if (!needsNewAddress) {
