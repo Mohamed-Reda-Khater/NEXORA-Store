@@ -57,6 +57,10 @@ const orderSchema = new mongoose.Schema(
     paymentIntentId: { type: String, default: '' },
     paidAt: { type: Date, default: null },
     status: { type: String, enum: ORDER_STATUSES, default: 'pending', index: true },
+    /** Before any discount, so the saving is visible on the order. */
+    grossSubtotal: { type: Number, min: 0, default: 0 },
+    discount: { type: Number, min: 0, default: 0 },
+    couponCode: { type: String, trim: true, uppercase: true, default: '' },
     subtotal: { type: Number, required: true, min: 0 },
     shippingFee: { type: Number, required: true, min: 0 },
     total: { type: Number, required: true, min: 0 },
