@@ -224,11 +224,11 @@ function passwordsMatch(control: AbstractControl): ValidationErrors | null {
                     </span>
                     <div class="flex gap-3 text-[13px] text-muted">
                       <button type="button" class="hover:text-tangerine" (click)="startEdit(address)">{{ ('Edit' | t) }}</button>
-                      <button type="button" class="hover:text-tangerine" (click)="remove(address)">{{ ('Delete' | t) }}</button>
+                      <button type="button" class="hover:text-tangerine" (click)="askRemove(address)">{{ ('Delete' | t) }}</button>
                     </div>
                   </div>
                   <p class="mt-2">{{ address.fullName }}</p>
-                  <p class="text-muted">{{ address.street }}, {{ address.city }}</p>
+                  <p class="text-muted" dir="auto">{{ address.street }}, {{ address.city }}</p>
                   <p class="text-muted">{{ address.country }}</p>
                   <p class="mt-1 text-muted">{{ address.phone }}</p>
 
@@ -304,6 +304,19 @@ function passwordsMatch(control: AbstractControl): ValidationErrors | null {
                   <button type="button" class="btn-outline btn-sm" (click)="cancelForm()">{{ ('Cancel' | t) }}</button>
                 </div>
               </form>
+            }
+
+            @if (addressToDelete(); as pending) {
+              <div class="mt-6 rounded-[4px] border border-tangerine/40 bg-tangerine/5 p-4">
+                <p class="text-[15px] font-medium">
+                  {{ 'Delete the {label} address?' | t: { label: pending.label } }}
+                </p>
+                <p class="mt-1 text-[14px] text-muted">{{ ('This cannot be undone.' | t) }}</p>
+                <div class="mt-4 flex gap-3">
+                  <button type="button" class="btn-accent btn-sm" (click)="confirmRemove()">{{ ('Delete' | t) }}</button>
+                  <button type="button" class="btn-outline btn-sm" (click)="cancelRemove()">{{ ('Cancel' | t) }}</button>
+                </div>
+              </div>
             }
           </section>
 
@@ -423,6 +436,8 @@ export class AccountPage {
   protected readonly avatarPreview = signal<string | null>(null);
   protected readonly avatarError = signal<string | null>(null);
   protected readonly savingAddress = signal(false);
+  /** The address waiting for a delete confirmation, so the prompt can be Arabic. */
+  protected readonly addressToDelete = signal<Address | null>(null);
 
   // Closing the account: the dialog, the counts it shows, the typed address and
   // the password the API checks again.
@@ -712,18 +727,33 @@ export class AccountPage {
     const request = id ? this.addressService.update(id, payload) : this.addressService.create(payload);
 
     request.subscribe({
-      next: () => {
+      next: (response) => {
         this.savingAddress.set(false);
         this.showForm.set(false);
         this.editingId.set(null);
         this.toast.success(this.i18n.t(id ? 'Address updated' : 'Address saved'));
+        // Keep the list in step with what the server just stored: if the reply
+        // did not carry the addresses, ask for them rather than show nothing.
+        if (!Array.isArray(response?.addresses)) {
+          this.addressService.list().subscribe({ error: () => undefined });
+        }
       },
       error: () => this.savingAddress.set(false),
     });
   }
 
-  protected remove(address: Address): void {
-    if (!confirm(`Delete the ${address.label} address?`)) return;
+  protected askRemove(address: Address): void {
+    this.addressToDelete.set(address);
+  }
+
+  protected cancelRemove(): void {
+    this.addressToDelete.set(null);
+  }
+
+  protected confirmRemove(): void {
+    const address = this.addressToDelete();
+    if (!address) return;
+    this.addressToDelete.set(null);
     this.addressService.remove(address._id).subscribe({
       next: () => this.toast.success(this.i18n.t('Address deleted')),
       error: () => undefined,
