@@ -114,7 +114,9 @@ export class ConfirmEmailPage implements OnDestroy {
       },
       error: (error) => {
         this.verifying.set(false);
-        this.error.set(error?.message ?? 'That code is incorrect or has expired.');
+        // Clear the boxes so the wrong digits are not left sitting there.
+        this.codeControl.setValue('');
+        this.error.set(this.i18n.t(error?.message ?? 'That code is incorrect or has expired.'));
         if (error?.code === 'EMAIL_ALREADY_VERIFIED') {
           this.router.navigate(['/login'], { queryParams: { email: this.email() } });
         }
