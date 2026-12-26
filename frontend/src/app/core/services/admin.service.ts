@@ -14,11 +14,11 @@ export interface AdminStats {
   revenue: number;
   averageOrderValue: number;
   revenueThisMonth: number;
-  revenueChange: number;
+  revenueChange: number | null;
   ordersThisMonth: number;
-  ordersChange: number;
+  ordersChange: number | null;
   newCustomers: number;
-  customersChange: number;
+  customersChange: number | null;
 }
 
 export interface RevenuePoint {
