@@ -49,7 +49,7 @@ import { ContactResult, ContactService } from '../../core/services/contact.servi
             {{ ('Email:' | t) }} <a href="mailto:hello@nexora.store" class="hover:underline">{{ ('hello@nexora.store' | t) }}</a>
           </p>
           <p class="mt-1 text-[14px]">
-            {{ ('Support:' | t) }} <a href="mailto:support@nexora.store" class="hover:underline">{{ ('support@nexora.store' | t) }}</a>
+            {{ ('Support:' | t) }} <a href="mailto:hello@nexora.store" class="hover:underline">{{ ('hello@nexora.store' | t) }}</a>
           </p>
         </div>
 
