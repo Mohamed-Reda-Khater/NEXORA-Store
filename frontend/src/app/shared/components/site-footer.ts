@@ -1,6 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { TPipe } from '../../core/i18n/t.pipe';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-site-footer',
@@ -12,20 +14,30 @@ import { TPipe } from '../../core/i18n/t.pipe';
           <p class="font-display text-[24px] font-bold leading-none">NEXORA</p>
           <p class="mt-4 text-[16px] font-medium sm:mt-6 sm:text-[20px]">{{ ('Subscribe' | t) }}</p>
           <p class="mt-2 text-[16px]">{{ ('Get 10% off your first order' | t) }}</p>
-          <form class="mt-4 flex items-center gap-3 rounded-[4px] border border-white px-4 py-3" (submit)="$event.preventDefault()">
+          <form class="mt-4 flex items-center gap-3 rounded-[4px] border border-white px-4 py-3" (submit)="subscribe($event)">
             <label class="sr-only" for="footer-email">{{ ('Email address' | t) }}</label>
             <input
               id="footer-email"
               type="email"
+              name="email"
+              required
+              [value]="email()"
+              (input)="email.set($any($event.target).value)"
               [attr.placeholder]="'Enter your email' | t"
               class="w-full bg-transparent text-[16px] text-white placeholder:text-white/70 focus:outline-none"
             />
-            <button type="submit" [attr.aria-label]="'Subscribe' | t" class="shrink-0 text-white">
+            <button type="submit" [disabled]="busy()" [attr.aria-label]="'Subscribe' | t" class="shrink-0 text-white disabled:opacity-50">
               <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
                 <path d="M21 3L3 10.5l7 2.5 2.5 7L21 3z" stroke-linejoin="round" />
               </svg>
             </button>
           </form>
+          @if (message()) {
+            <p class="mt-2 text-[14px] text-white/90">{{ message() }}</p>
+          }
+          @if (code()) {
+            <p class="mt-1 text-[15px] font-medium text-tangerine">{{ ('Your code:' | t) }} {{ code() }}</p>
+          }
         </div>
 
         <div>
@@ -95,6 +107,33 @@ import { TPipe } from '../../core/i18n/t.pipe';
   `,
 })
 export class SiteFooter {
+  private readonly http = inject(HttpClient);
+
+  protected readonly email = signal('');
+  protected readonly busy = signal(false);
+  protected readonly message = signal('');
+  protected readonly code = signal('');
+
+  /** The footer form really subscribes: the API saves the address and mails a code. */
+  protected subscribe(event: Event): void {
+    event.preventDefault();
+    const address = this.email().trim();
+    if (!address || this.busy()) return;
+    this.busy.set(true);
+    this.message.set('');
+    this.http.post<{ code: string; percent: number }>(`${environment.apiUrl}/newsletter`, { email: address }).subscribe({
+      next: (response) => {
+        this.busy.set(false);
+        this.code.set(response.code);
+        this.message.set('');
+      },
+      error: () => {
+        this.busy.set(false);
+        this.message.set('Could not subscribe just now. Please try again.');
+      },
+    });
+  }
+
   protected readonly year = new Date().getFullYear();
 
   /* Decorative QR-style block: a fixed pattern, not a scannable code, so the
