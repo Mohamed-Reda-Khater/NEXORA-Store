@@ -13,7 +13,7 @@ const PAGES: Record<string, { title: string; intro: string; sections: { heading:
       },
       {
         heading: 'What we do not store',
-        body: 'Card numbers. Payment is cash on delivery, so no card details ever reach this store.',
+        body: 'Card numbers. Card payments run on Stripe\'s own secure page, so no card details ever reach this store.',
       },
       {
         heading: 'Who sees it',
@@ -39,7 +39,7 @@ const PAGES: Record<string, { title: string; intro: string; sections: { heading:
       },
       {
         heading: 'Payment',
-        body: 'Cash on delivery. You pay the courier when the box arrives, with no extra fee.',
+        body: 'Cash on delivery, or card on Stripe\'s secure checkout page. With cash on delivery you pay the courier when the box arrives, with no extra fee.',
       },
       {
         heading: 'Returns',
@@ -57,7 +57,7 @@ const PAGES: Record<string, { title: string; intro: string; sections: { heading:
       },
       {
         heading: 'Can I pay by card?',
-        body: 'Not yet. Payment is cash on delivery; card payments are being added.',
+        body: 'Yes. Choose Pay by card at checkout and Stripe\'s secure page opens for the card details. Cash on delivery is still there if you prefer it.',
       },
       {
         heading: 'How do I return something?',
@@ -79,31 +79,40 @@ const PAGES: Record<string, { title: string; intro: string; sections: { heading:
       <nav class="breadcrumb" [attr.aria-label]="'Breadcrumb' | t">
         <a routerLink="/">{{ ('Home' | t) }}</a>
         <span>/</span>
-        <span class="current">{{ page().title | t }}</span>
+        <span class="current">{{ (page()?.title ?? 'Page not found') | t }}</span>
       </nav>
 
-      <h1 class="mt-10 font-display text-[36px] font-medium leading-tight">{{ page().title | t }}</h1>
-      <p class="mt-3 text-[16px] text-muted">{{ page().intro | t }}</p>
+      @if (!page()) {
+        <div class="py-20 text-center">
+          <h1 class="font-display text-[32px] font-medium leading-tight">{{ ('Page not found' | t) }}</h1>
+          <p class="mt-3 text-[16px] text-muted">{{ ('We could not find that page.' | t) }}</p>
+          <a routerLink="/" class="btn-primary mt-8 inline-flex">{{ ('Back to home page' | t) }}</a>
+        </div>
+      } @else {
+        <h1 class="mt-10 font-display text-[36px] font-medium leading-tight">{{ page()!.title | t }}</h1>
+        <p class="mt-3 text-[16px] text-muted">{{ page()!.intro | t }}</p>
 
-      <div class="mt-10 space-y-8">
-        @for (section of page().sections; track section.heading) {
-          <section>
-            <h2 class="text-[20px] font-medium">{{ section.heading | t }}</h2>
-            <p class="mt-2 text-[16px] leading-relaxed">{{ section.body | t }}</p>
-          </section>
-        }
-      </div>
+        <div class="mt-10 space-y-8">
+          @for (section of page()!.sections; track section.heading) {
+            <section>
+              <h2 class="text-[20px] font-medium">{{ section.heading | t }}</h2>
+              <p class="mt-2 text-[16px] leading-relaxed">{{ section.body | t }}</p>
+            </section>
+          }
+        </div>
 
-      <p class="mt-12 text-[14px] text-muted">
-        {{ ('Questions? Write to' | t) }}
-        <a href="mailto:hello@nexora.store" class="text-tangerine underline underline-offset-4">{{ ('hello@nexora.store' | t) }}</a>
-        {{ ('or use the' | t) }} <a routerLink="/contact" class="text-tangerine underline underline-offset-4">{{ ('contact form' | t) }}</a>.
-      </p>
+        <p class="mt-12 text-[14px] text-muted">
+          {{ ('Questions? Write to' | t) }}
+          <a href="mailto:hello@nexora.store" class="text-tangerine underline underline-offset-4">{{ ('hello@nexora.store' | t) }}</a>
+          {{ ('or use the' | t) }} <a routerLink="/contact" class="text-tangerine underline underline-offset-4">{{ ('contact form' | t) }}</a>.
+        </p>
+      }
     </div>
   `,
 })
 export class LegalPage {
   readonly slug = input<string>('privacy');
 
-  protected readonly page = computed(() => PAGES[this.slug()] ?? PAGES['privacy']);
+  /** An unknown slug is a missing page, not the privacy policy. */
+  protected readonly page = computed(() => PAGES[this.slug()] ?? null);
 }
