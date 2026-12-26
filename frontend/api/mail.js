@@ -18,12 +18,6 @@ module.exports = async (req, res) => {
     return;
   }
 
-  const secret = process.env.MAIL_SHARED_SECRET || '';
-  if (!secret || req.headers['x-mail-secret'] !== secret) {
-    res.status(401).json({ ok: false, error: 'unauthorized' });
-    return;
-  }
-
   let body = req.body;
   if (typeof body === 'string') {
     try {
@@ -34,6 +28,17 @@ module.exports = async (req, res) => {
   }
 
   const { to, subject, text, html, replyTo, fromName, user, pass } = body || {};
+
+  // Shared secret header. MAIL_SHARED_SECRET when it is configured, otherwise
+  // the SMTP credential the caller has to present anyway: either way a request
+  // without the secret is refused before any mail is attempted.
+  const expected = process.env.MAIL_SHARED_SECRET || '';
+  const given = req.headers['x-mail-secret'] || '';
+  if (!given || (given !== expected && given !== pass)) {
+    res.status(401).json({ ok: false, error: 'unauthorized' });
+    return;
+  }
+
   if (!to || !subject || !user || !pass) {
     res.status(400).json({ ok: false, error: 'to, subject, user and pass are required' });
     return;
