@@ -68,3 +68,9 @@ provider with an **HTTP API** (not SMTP) and put its credentials in the
 environment, then set `MAIL_MODE=api`. The mailer already has the hook for that
 path; without credentials the newsletter and sign-up endpoints answer 503 with
 `MAIL_SEND_FAILED` instead of pretending the message went out.
+
+The hosted shop now sends through `frontend/api/mail.js`, a Vercel function that
+speaks SMTP to Gmail over port 465 (Lambda does not block it). It is called
+first, gated by a shared secret header, and the SMTP credentials travel from
+the API in the request body. If it fails the mailer falls back to the Gmail
+API, then to a Google Apps Script web app, then to Mailjet.
