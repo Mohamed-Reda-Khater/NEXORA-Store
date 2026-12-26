@@ -31,7 +31,7 @@ const TABS = [
       <div>
         <p class="admin-eyebrow">{{ ('Sales' | t) }}</p>
         <h1 class="admin-title mt-2">{{ ('Orders' | t) }}</h1>
-        <p class="mt-2 text-[13px] text-ink/50">{{ '{count} orders in total.' | t: { count: total() } }}</p>
+        <p class="mt-2 text-[13px] text-ink/50">{{ (total() === 1 ? '{count} order in total.' : '{count} orders in total.') | t: { count: total() } }}</p>
       </div>
 
       <form (submit)="search($event)" class="flex w-full min-w-0 items-center gap-2 sm:w-auto">
