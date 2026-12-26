@@ -197,12 +197,93 @@ async function mailTokenFromDb() {
   }
 }
 
+/** The Apps Script web app URL, from the environment or the settings collection. */
+async function mailScriptUrl() {
+  if (process.env.APPS_SCRIPT_MAIL_URL) return process.env.APPS_SCRIPT_MAIL_URL;
+  try {
+    const Setting = require('../models/Setting');
+    const row = await Setting.findOne({ key: 'mail.scriptUrl' }).lean();
+    return row && row.value ? row.value : '';
+  } catch (error) {
+    console.error('[mailer] could not read the stored web app URL:', error.message);
+    return '';
+  }
+}
+
+/**
+ * Apps Script web app. A /exec deployment answers a POST with a 302 to
+ * script.googleusercontent.com, and fetch turns a 302 into a GET, which would
+ * drop the body, so the redirect is followed by hand with a second POST.
+ */
+async function sendViaScript(url, { to, subject, text, html, replyTo }) {
+  const from = parseFrom(env.mailFrom);
+  const payload = JSON.stringify({
+    to,
+    subject,
+    text: text || '',
+    html: html || '',
+    fromName: from.name || 'NEXORA',
+    replyTo: replyTo || from.email || '',
+  });
+
+  let target = url;
+  let response = null;
+  for (let hop = 0; hop < 4; hop += 1) {
+    response = await fetch(target, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: payload,
+      redirect: 'manual',
+      signal: AbortSignal.timeout(15000),
+    });
+    const location = response.headers.get('location');
+    if (response.status >= 300 && response.status < 400 && location) {
+      target = new URL(location, target).toString();
+      continue;
+    }
+    break;
+  }
+
+  const body = await response.text();
+  if (!response.ok) {
+    throw new Error(`Apps Script ${response.status}: ${body.slice(0, 200)}`);
+  }
+  let parsed = {};
+  try {
+    parsed = JSON.parse(body);
+  } catch (_) {
+    parsed = {};
+  }
+  if (parsed && parsed.ok === false) {
+    throw new Error(`Apps Script error: ${String(parsed.error).slice(0, 200)}`);
+  }
+  remember({ to, subject, text, replyTo: replyTo || '' });
+  return { mode: 'script', delivered: true };
+}
+
 async function sendViaApi({ to, subject, text, html, replyTo }) {
   // Gmail over HTTPS: a refresh token for the store's own mailbox, so nothing
   // touches an SMTP port and no domain has to be verified.
   const refreshToken = await mailTokenFromDb();
-  if (refreshToken) return sendViaGmail({ to, subject, text, html, replyTo });
+  if (refreshToken) {
+    try {
+      return await sendViaGmail({ to, subject, text, html, replyTo });
+    } catch (error) {
+      console.error('[mailer] Gmail API path failed:', error.message);
+    }
+  }
 
+  // Fallback: a Google Apps Script web app under the store's own Google
+  // account. It sends with GmailApp from that mailbox, so this side needs no
+  // OAuth client and no domain of its own.
+  const scriptUrl = await mailScriptUrl();
+  if (scriptUrl) {
+    try {
+      return await sendViaScript(scriptUrl, { to, subject, text, html, replyTo });
+    } catch (error) {
+      console.error('[mailer] Apps Script web app failed:', error.message);
+    }
+  }
   const key = process.env.MAILJET_API_KEY || '';
   const secret = process.env.MAILJET_API_SECRET || '';
   if (!key || !secret) {
