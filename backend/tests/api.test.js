@@ -1099,7 +1099,7 @@ async function main() {
   // A stand-in for the Stripe SDK: it records the parameters our code sends and
   // accepts exactly one signature, so the webhook can be exercised end to end
   // without a network call.
-  const stripeCalls = { create: null, created: 0 };
+  const stripeCalls = { create: null, created: 0, refund: null };
   const fakeStripe = {
     checkout: {
       sessions: {
@@ -1122,6 +1122,12 @@ async function main() {
             payment_intent: 'pi_test_retrieved',
           };
         },
+      },
+    },
+    refunds: {
+      async create(params) {
+        stripeCalls.refund = params;
+        return { id: 're_test_mock_1', object: 'refund', amount: 100, status: 'succeeded' };
       },
     },
     webhooks: {
@@ -1307,6 +1313,37 @@ async function main() {
     });
     assert.equal(status, 400);
     assert.equal(data.error.code, 'ORDER_ALREADY_PAID');
+  });
+
+  await test('a cash order emails the buyer a confirmation', async () => {
+    await api('POST', '/cart/items', {
+      token: ctx.customerToken,
+      body: { productId: ctx.product._id, quantity: 1 },
+    });
+    const { status } = await api('POST', '/orders', {
+      token: ctx.customerToken,
+      body: { addressId: ctx.addressId, paymentMethod: 'cod' },
+    });
+    assert.equal(status, 201);
+    const mail = mailer.lastTo('omar@example.com');
+    assert.ok(mail, 'the buyer got a message');
+    assert.match(mail.subject, /order ORD-\d{8}-[A-Z0-9]+ is confirmed/i);
+    assert.match(mail.text, /Cash on delivery/);
+  });
+
+  await test('a paid card order is refunded through Stripe when admin cancels it', async () => {
+    stripeCalls.refund = null;
+    const { status, data } = await api('PATCH', `/admin/orders/${ctx.cardOrderId}/status`, {
+      token: ctx.adminToken,
+      body: { status: 'cancelled', note: 'Customer changed their mind' },
+    });
+    assert.equal(status, 200);
+    assert.equal(data.order.status, 'cancelled');
+    assert.equal(data.order.paymentStatus, 'refunded', 'the money is marked returned');
+    assert.ok(stripeCalls.refund, 'Stripe was asked for a refund');
+    assert.equal(stripeCalls.refund.payment_intent, 'pi_test_123', 'the refund targets the paid intent');
+    const history = data.order.statusHistory.map((entry) => entry.note || '').join(' ');
+    assert.match(history, /Refunded through Stripe/, 'the history says what really happened');
   });
 
   await test('an unpaid card order stays unpaid', async () => {
