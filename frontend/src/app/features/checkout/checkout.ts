@@ -74,14 +74,7 @@ import { NumPipe, ProductNamePipe } from '../../core/i18n/catalogue.pipes';
                           }
                         </span>
                         <span class="mt-1 block text-stone-600">
-                          {{ address.street }}, {{ address.city }}
-                          @if (address.state) {
-                            , {{ address.state }}
-                          }
-                          @if (address.postalCode) {
-                            , {{ address.postalCode }}
-                          }
-                          , {{ address.country }}
+                          {{ addressText(address) }}
                         </span>
                         <span class="mt-0.5 block text-stone-500">{{ address.phone }}</span>
                       </span>
@@ -330,6 +323,14 @@ export class CheckoutPage {
 
   protected readonly cart = this.cartService.cart;
   protected readonly addresses = computed(() => this.auth.user()?.addresses ?? []);
+
+  /** One address line, with the commas where they belong. */
+  protected addressText(address: Address): string {
+    return [address.street, address.city, address.state, address.postalCode, address.country]
+      .map((part) => (part ?? '').trim())
+      .filter((part) => part.length > 0)
+      .join(', ');
+  }
   protected readonly selectedAddressId = signal<string | null>(null);
   protected readonly useNewAddress = signal(false);
   protected readonly loading = signal(true);
