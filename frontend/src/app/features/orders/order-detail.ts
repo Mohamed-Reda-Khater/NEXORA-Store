@@ -220,7 +220,12 @@ export class OrderDetailPage {
         this.order.set(response.order);
         this.toast.success(this.i18n.t('Order cancelled'));
       },
-      error: () => this.cancelling.set(false),
+      error: (error: { message?: string }) => {
+        this.cancelling.set(false);
+        // The API explains why (a paid order must be refunded, not cancelled);
+        // show it instead of failing silently.
+        this.toast.error(error?.message ?? this.i18n.t('Something went wrong. Please try again.'));
+      },
     });
   }
 }
