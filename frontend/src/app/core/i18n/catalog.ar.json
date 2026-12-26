@@ -711,5 +711,6 @@
   "From the store:": "من المتجر:",
   "item(s)": "عنصر",
   "The return window for this order has closed.": "انتهت مدة الإرجاع لهذا الطلب.",
-  "You can return a delivered order within {days} days.": "يمكنك إرجاع طلب تم تسليمه خلال {days} يومًا."
+  "You can return a delivered order within {days} days.": "يمكنك إرجاع طلب تم تسليمه خلال {days} يومًا.",
+  "On the Stripe page, set the billing country to Egypt. Then no ZIP code is needed.": "في صفحة Stripe اختار مصر كبلد الفاتورة، وبعدها مش هيتطلب منك ZIP."
 }
