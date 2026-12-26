@@ -26,6 +26,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/cart/cart').then((m) => m.CartPage),
   },
   {
+    path: 'returns',
+    title: 'My returns · NEXORA',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/orders/returns').then((m) => m.ReturnsPage),
+  },
+  {
     path: 'checkout',
     title: 'Checkout · NEXORA',
     canActivate: [authGuard],
