@@ -49,14 +49,14 @@ function passwordsMatch(control: AbstractControl): ValidationErrors | null {
             <li><a routerLink="/account" fragment="password" class="hover:text-tangerine">{{ ('Password' | t) }}</a></li>
           </ul>
 
-          <h2 class="mt-6 font-medium">{{ ('My Orders' | t) }}</h2>
+          <h2 class="mt-6 font-medium">{{ ('Orders' | t) }}</h2>
           <ul class="mt-3 space-y-2 ps-5 text-muted">
             <li><a routerLink="/orders" class="hover:text-tangerine">{{ ('My Orders' | t) }}</a></li>
-            <li><a routerLink="/orders" class="hover:text-tangerine">{{ ('My Returns' | t) }}</a></li>
+            <li><a routerLink="/returns" class="hover:text-tangerine">{{ ('My Returns' | t) }}</a></li>
             <li><a routerLink="/orders" class="hover:text-tangerine">{{ ('My Cancellations' | t) }}</a></li>
           </ul>
 
-          <h2 class="mt-6 font-medium">{{ ('My Wishlist' | t) }}</h2>
+          <h2 class="mt-6 font-medium">{{ ('Wishlist' | t) }}</h2>
           <ul class="mt-3 space-y-2 ps-5 text-muted">
             <li><a routerLink="/wishlist" class="hover:text-tangerine">{{ ('My Wishlist' | t) }}</a></li>
           </ul>
