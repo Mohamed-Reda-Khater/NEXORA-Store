@@ -36,9 +36,6 @@ import { LangSwitch } from '../../shared/components/lang-switch';
           <div class="border-t border-cream/15 p-4">
             <p class="text-[11px] uppercase tracking-[0.16em] text-cream/40">{{ ('Signed in' | t) }}</p>
             <p class="mt-1 text-sm">{{ auth.fullName() }}</p>
-            <div class="mt-3">
-              <app-lang-switch />
-            </div>
             <div class="mt-3 flex gap-3 text-[11px] uppercase tracking-wider">
               <a routerLink="/" class="text-saffron hover:text-white">{{ ('Store' | t) }}</a>
               <button type="button" class="text-cream/50 hover:text-white" (click)="signOut()">{{ ('Sign out' | t) }}</button>
@@ -54,8 +51,7 @@ import { LangSwitch } from '../../shared/components/lang-switch';
               </a>
               <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                 <span class="hidden truncate text-ink/60 sm:inline">{{ auth.user()?.email }}</span>
-                <!-- The sidebar already carries the language switch and sign-out on desktop. -->
-                <app-lang-switch class="lang-switch--light lg:hidden" />
+                <app-lang-switch class="lang-switch--light" />
                 <button type="button" class="shrink-0 text-[11px] font-semibold uppercase tracking-[0.16em] text-tangerine hover:underline lg:hidden" (click)="signOut()">
                   {{ ('Sign out' | t) }}
                 </button>
