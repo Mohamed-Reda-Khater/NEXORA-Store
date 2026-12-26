@@ -54,4 +54,6 @@ export interface CheckoutPayload {
   shippingAddress?: ShippingAddress;
   paymentMethod: 'cod' | 'card';
   customerNote?: string;
+  /** A newsletter or campaign code; the API checks it and burns it once used. */
+  couponCode?: string;
 }
