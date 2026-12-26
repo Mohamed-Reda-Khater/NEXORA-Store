@@ -22,6 +22,8 @@ window.addEventListener('error', (event) => {
   if (CHUNK_ERROR.test(event.message)) reloadOnce();
 });
 
+window.addEventListener('load', () => sessionStorage.removeItem(RELOAD_KEY));
+
 export function clearChunkReloadFlag(): void {
   sessionStorage.removeItem(RELOAD_KEY);
 }
