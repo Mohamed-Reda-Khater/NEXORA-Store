@@ -3,6 +3,7 @@ import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Order } from '../../core/models/order.model';
 import { OrderService } from '../../core/services/order.service';
+import { ReturnRequest, ReturnService } from '../../core/services/return.service';
 import { ToastService } from '../../core/services/toast.service';
 import { MoneyPipe } from '../../core/pipes/money.pipe';
 import { fileUrl, orderStatusClasses } from '../../core/utils';
@@ -140,6 +141,33 @@ import { FmtDatePipe } from '../../core/i18n/fmt-date.pipe';
               </div>
             }
 
+            @if (item.status === 'delivered') {
+              <div class="rounded-[4px] border border-line p-5 text-[14px]">
+                <h2 class="text-[16px] font-medium">{{ ('Request a return' | t) }}</h2>
+                @if (returnRequest(); as existing) {
+                  <p class="mt-2 text-muted">
+                    {{ ('Return requested' | t) }} &middot; {{ existing.status | t }}
+                  </p>
+                  <p class="mt-1 text-muted">{{ existing.reason }}</p>
+                } @else if (returnable()) {
+                  <label class="sr-only" for="return-reason">{{ ('Why are you returning it?' | t) }}</label>
+                  <textarea
+                    id="return-reason"
+                    rows="2"
+                    class="input mt-3"
+                    [value]="returnReason()"
+                    (input)="returnReason.set($any($event.target).value)"
+                    [attr.placeholder]="'Why are you returning it?' | t"
+                  ></textarea>
+                  <button type="button" class="btn-primary mt-3 w-full" [disabled]="returnBusy()" (click)="askReturn(item._id)">
+                    {{ ('Send request' | t) }}
+                  </button>
+                } @else {
+                  <p class="mt-2 text-muted">{{ 'The return window for this order has closed.' | t }}</p>
+                }
+              </div>
+            }
+
             @if (canCancel(item)) {
               <button type="button" class="btn-danger w-full" [disabled]="cancelling()" (click)="cancel(item)">
                 {{ cancelling() ? ('Cancelling…' | t) : ('Cancel this order' | t) }}
@@ -166,10 +194,46 @@ export class OrderDetailPage {
   protected readonly order = signal<Order | null>(null);
   protected readonly loading = signal(true);
   protected readonly cancelling = signal(false);
+  protected readonly returnRequest = signal<ReturnRequest | null>(null);
+  protected readonly returnable = signal(false);
+  protected readonly returnReason = signal('');
+  protected readonly returnBusy = signal(false);
+  private readonly returns = inject(ReturnService);
 
   constructor() {
     const id = this.route.snapshot.paramMap.get('id');
-    if (id) this.load(id);
+    if (id) {
+      this.load(id);
+      this.loadReturns(id);
+    }
+  }
+
+  /** Reads the return state for this order, so the panel shows what is true. */
+  private loadReturns(id: string): void {
+    this.returns.forOrder(id).subscribe({
+      next: (response) => {
+        this.returnable.set(response.canRequest);
+        this.returnRequest.set(response.items[0] ?? null);
+      },
+      error: () => this.returnable.set(false),
+    });
+  }
+
+  protected askReturn(orderId: string): void {
+    const reason = this.returnReason().trim();
+    if (reason.length < 3 || this.returnBusy()) return;
+    this.returnBusy.set(true);
+    this.returns.request(orderId, reason).subscribe({
+      next: (response) => {
+        this.returnBusy.set(false);
+        this.returnRequest.set(response.return);
+        this.toast.success(this.i18n.t('Return requested'));
+      },
+      error: (error: { message?: string }) => {
+        this.returnBusy.set(false);
+        this.toast.error(error?.message ?? this.i18n.t('Something went wrong. Please try again.'));
+      },
+    });
   }
 
   protected load(id: string): void {
