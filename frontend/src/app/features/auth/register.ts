@@ -215,7 +215,9 @@ export class RegisterPage implements OnDestroy {
       },
       error: (error) => {
         this.verifying.set(false);
-        this.codeError.set(error?.message ?? 'That code is incorrect or has expired.');
+        // Clear the boxes so the wrong digits are not left sitting there.
+        this.codeControl.setValue('');
+        this.codeError.set(this.i18n.t(error?.message ?? 'That code is incorrect or has expired.'));
         if (error?.code === 'OTP_TOO_MANY_ATTEMPTS') this.resendIn.set(0);
       },
     });
