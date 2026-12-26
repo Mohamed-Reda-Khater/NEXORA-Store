@@ -113,7 +113,7 @@ export class AboutPage {
       icon: 'M4 10h16v10H4zM3 10l2-6h14l2 6M9 14h6',
     },
     {
-      value: '2–4',
+      value: `${this.i18n.num(2)}–${this.i18n.num(4)}`,
       label: 'Days to deliver, nationwide',
       accent: true,
       icon: 'M3 7h11v9H3zM14 10h4l3 3v3h-7zM7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
@@ -125,7 +125,7 @@ export class AboutPage {
       icon: 'M5 4h14v16H5zM9 4v16M5 10h14',
     },
     {
-      value: '14',
+      value: this.i18n.num(14),
       label: 'Days to send it back',
       accent: false,
       icon: 'M4 12a8 8 0 1 0 3-6.2M4 4v4h4',
