@@ -45,6 +45,8 @@ else if (env.nodeEnv !== 'test') app.use(morgan('dev'));
 // Uploaded product images are served as static files.
 app.use('/uploads', express.static(uploadRoot, { maxAge: '7d' }));
 
+app.use('/api/files', require('./routes/files.routes'));
+
 app.use('/api', routes);
 
 app.use(notFound);
