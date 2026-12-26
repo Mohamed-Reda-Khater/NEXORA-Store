@@ -89,12 +89,12 @@ export class ForgotPasswordPage implements OnDestroy {
       next: (response) => {
         this.submitting.set(false);
         this.sent.set(true);
-        this.message.set(response.message);
+        this.message.set(this.i18n.t('If that email is registered, a reset link is on its way.'));
         this.startTimer(response.resendAfterSeconds);
       },
       error: (error) => {
         this.submitting.set(false);
-        this.error.set(error?.message ?? 'Could not send the reset link.');
+        this.error.set(this.i18n.t(error?.message ?? 'Could not send the reset link.'));
         if (error?.status === 429) this.startTimer(60);
       },
     });
