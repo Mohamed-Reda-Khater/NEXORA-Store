@@ -38,6 +38,70 @@ import { LangSwitch } from '../../shared/components/lang-switch';
             <p class="mt-1 text-sm">{{ auth.fullName() }}</p>
             <div class="mt-3 flex gap-3 text-[11px] uppercase tracking-wider">
               <a routerLink="/" class="text-saffron hover:text-white">{{ ('Store' | t) }}</a>
+            </div>
+          </div>
+        </aside>
+
+        <div class="min-w-0 flex-1">
+          <header class="border-b-2 border-ink bg-cream">
+            <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-8">
+              <a routerLink="/" class="min-w-0 text-[11px] font-semibold uppercase tracking-[0.16em] text-ink/60 hover:text-ink">
+                {{ ('← Back to store' | t) }}
+              </a>
+              <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                <span class="hidden truncate text-ink/60 sm:inline">{{ auth.user()?.email }}</span>
+                <app-lang-switch class="lang-switch--light" />
+                <button type="button" class="shrink-0 text-[11px] font-semibold uppercase tracking-[0.16em] text-tangerine hover:underline" (click)="signOut()">
+                  {{ ('Sign out' | t) }}
+                </button>
+              </div>
+            </div>
+
+            <nav class="flex gap-1 overflow-x-auto border-t border-ink/10 px-2 py-2 text-ink/60 lg:hidden">
+              @for (item of nav; track item.path) {
+                <a
+                  [routerLink]="item.path"
+                  routerLinkActive="bg-ink text-cream"
+                  class="whitespace-nowrap rounded-sm px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider"
+                  >{{ item.label | t }}</a
+                >
+              }
+            </nav>
+          </header>
+
+          <main class="px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
+            <router-outlet />
+          </main>
+        </div>
+      </div>
+    </div>
+  `,
+})
+export class AdminLayout {
+  private readonly router = inject(Router);
+  private readonly cart = inject(CartService);
+  private readonly wishlist = inject(WishlistService);
+  protected readonly auth = inject(AuthService);
+
+  protected readonly nav = [
+    { path: 'overview', label: 'Overview', hint: '01' },
+    { path: 'products', label: 'Products', hint: '02' },
+    { path: 'categories', label: 'Categories', hint: '03' },
+    { path: 'orders', label: 'Orders', hint: '04' },
+    { path: 'customers', label: 'Customers', hint: '05' },
+    { path: 'returns', label: 'Returns', hint: '06' },
+  ];
+
+  protected signOut(): void {
+    this.auth.logout('/login');
+    this.cart.reset();
+    this.wishlist.reset();
+  }
+}
+            <p class="text-[11px] uppercase tracking-[0.16em] text-cream/40">{{ ('Signed in' | t) }}</p>
+            <p class="mt-1 text-sm">{{ auth.fullName() }}</p>
+            <div class="mt-3 flex gap-3 text-[11px] uppercase tracking-wider">
+              <a routerLink="/" class="text-saffron hover:text-white">{{ ('Store' | t) }}</a>
               <button type="button" class="text-cream/50 hover:text-white" (click)="signOut()">{{ ('Sign out' | t) }}</button>
             </div>
           </div>
