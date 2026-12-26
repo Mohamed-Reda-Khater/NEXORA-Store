@@ -53,9 +53,10 @@ import { LangSwitch } from '../../shared/components/lang-switch';
                 {{ ('← Back to store' | t) }}
               </a>
               <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-                <app-lang-switch class="lang-switch--light" />
                 <span class="hidden truncate text-ink/60 sm:inline">{{ auth.user()?.email }}</span>
-                <button type="button" class="shrink-0 text-[11px] font-semibold uppercase tracking-[0.16em] text-tangerine hover:underline" (click)="signOut()">
+                <!-- The sidebar already carries the language switch and sign-out on desktop. -->
+                <app-lang-switch class="lang-switch--light lg:hidden" />
+                <button type="button" class="shrink-0 text-[11px] font-semibold uppercase tracking-[0.16em] text-tangerine hover:underline lg:hidden" (click)="signOut()">
                   {{ ('Sign out' | t) }}
                 </button>
               </div>
@@ -93,6 +94,7 @@ export class AdminLayout {
     { path: 'categories', label: 'Categories', hint: '03' },
     { path: 'orders', label: 'Orders', hint: '04' },
     { path: 'customers', label: 'Customers', hint: '05' },
+    { path: 'returns', label: 'Returns', hint: '06' },
   ];
 
   protected signOut(): void {

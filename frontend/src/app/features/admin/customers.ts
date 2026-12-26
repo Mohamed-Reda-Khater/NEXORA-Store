@@ -19,7 +19,7 @@ import { ToastService } from '../../core/services/toast.service';
       <div>
         <p class="admin-eyebrow">{{ ('People' | t) }}</p>
         <h1 class="admin-title mt-2">{{ ('Customers' | t) }}</h1>
-        <p class="mt-2 text-[13px] text-ink/50">{{ '{count} registered customers.' | t: { count: total() } }}</p>
+        <p class="mt-2 text-[13px] text-ink/50">{{ total() }} {{ (total() === 1 ? 'registered customer' : 'registered customers') | t }}</p>
       </div>
 
       <form (submit)="search($event)" class="flex items-center gap-2">
