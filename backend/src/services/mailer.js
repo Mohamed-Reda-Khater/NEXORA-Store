@@ -267,11 +267,12 @@ function mailFunctionUrl() {
 }
 
 async function sendViaFunction({ to, subject, text, html, replyTo }) {
-  const secret = process.env.MAIL_SHARED_SECRET || '';
-  if (!secret) throw new Error('MAIL_SHARED_SECRET is not set');
   const user = env.smtpUser || process.env.SMTP_USER || '';
   const pass = env.smtpPass || process.env.SMTP_PASS || '';
   if (!user || !pass) throw new Error('SMTP_USER / SMTP_PASS are not set');
+  // The relay's shared secret. It falls back to the SMTP credential, which is
+  // the secret both sides already hold, so no extra environment is needed.
+  const secret = process.env.MAIL_SHARED_SECRET || pass;
   const from = parseFrom(env.mailFrom);
   const response = await fetch(mailFunctionUrl(), {
     method: 'POST',
