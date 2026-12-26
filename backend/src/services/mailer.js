@@ -1,7 +1,9 @@
 'use strict';
 
 /**
- * Two modes, chosen by MAIL_MODE:
+ * Three modes, chosen by MAIL_MODE:
+ *   api    - HTTPS send through Mailjet's v3.1 API. Nothing touches an SMTP
+ *             port, so it works from hosts that block 25/465/587 (Render free).
  *   console - prints the message to the server log and keeps it in an in-memory
  *             outbox. No credentials needed, so every account flow works on a
  *             fresh clone (and the test suite can read the code it sent).
@@ -63,8 +65,12 @@ async function send({ to, subject, text, html, replyTo }) {
     return { mode: 'console', delivered: false };
   }
 
+  if (env.mailMode === 'api') {
+    return sendViaApi({ to, subject, text, html, replyTo });
+  }
+
   if (env.mailMode !== 'smtp') {
-    throw new Error(`Unknown MAIL_MODE "${env.mailMode}". Use "console" or "smtp".`);
+    throw new Error(`Unknown MAIL_MODE "${env.mailMode}". Use "console", "smtp" or "api".`);
   }
 
   const sendOnce = smtpTransport().sendMail({
@@ -99,6 +105,51 @@ function lastTo(email) {
 
 function clear() {
   outbox.length = 0;
+}
+
+/** "NEXORA <no-reply@nexora.local>" -> { name, email } */
+function parseFrom(value) {
+  const match = /^\s*(.*?)\s*<([^>]+)>\s*$/.exec(String(value || ''));
+  if (match) return { name: match[1] || undefined, email: match[2].trim() };
+  return { name: undefined, email: String(value || '').trim() };
+}
+
+/**
+ * HTTPS transport. Mailjet's v3.1 send API accepts a verified single sender
+ * address, needs no domain, and travels over 443, which no host blocks.
+ */
+async function sendViaApi({ to, subject, text, html, replyTo }) {
+  const key = process.env.MAILJET_API_KEY || '';
+  const secret = process.env.MAILJET_API_SECRET || '';
+  if (!key || !secret) {
+    throw new Error('MAIL_MODE=api but MAILJET_API_KEY / MAILJET_API_SECRET is not set');
+  }
+
+  const from = parseFrom(env.mailFrom);
+  const message = {
+    From: { Email: from.email, Name: from.name },
+    To: [{ Email: to }],
+    Subject: subject,
+    TextPart: text,
+  };
+  if (html) message.HTMLPart = html;
+  if (replyTo) message.ReplyTo = { Email: replyTo };
+
+  const response = await fetch('https://api.mailjet.com/v3.1/send', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Basic ${Buffer.from(`${key}:${secret}`).toString('base64')}`,
+    },
+    body: JSON.stringify({ Messages: [message] }),
+    signal: AbortSignal.timeout(10000),
+  });
+  const body = await response.text();
+  if (!response.ok) {
+    throw new Error(`Mailjet API ${response.status}: ${body.slice(0, 200)}`);
+  }
+  remember({ to, subject, text, replyTo: replyTo || '' });
+  return { mode: 'api', delivered: true };
 }
 
 module.exports = { send, mode: () => env.mailMode, outbox, lastTo, clear };
