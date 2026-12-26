@@ -30,7 +30,20 @@ import { ERROR_CODE_MESSAGES } from '../../core/i18n/error-codes';
 
         <div>
           <label class="label" for="password">{{ ('Password' | t) }}</label>
-          <input id="password" type="password" class="input-line" formControlName="password" autocomplete="current-password" />
+          <div class="relative">
+            <input id="password" [type]="revealPassword() ? 'text' : 'password'" class="input-line pe-11" formControlName="password" autocomplete="current-password" />
+            <button
+              type="button"
+              class="absolute end-3 top-1/2 -translate-y-1/2 text-ink/40 hover:text-ink"
+              [attr.aria-label]="(revealPassword() ? 'Hide password' : 'Show password') | t"
+              (click)="revealPassword.set(!revealPassword())"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-5 w-5">
+                <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z" />
+                <circle cx="12" cy="12" r="2.6" />
+              </svg>
+            </button>
+          </div>
           @if (form.controls.password.invalid && form.controls.password.touched) {
             <p class="field-error">{{ ('Enter your password.' | t) }}</p>
           }
@@ -96,7 +109,7 @@ export class LoginPage implements OnInit {
   private readonly toast = inject(ToastService);
   private readonly fb = inject(FormBuilder);
 
-  protected readonly submitting = signal(false);
+  protected readonly submitting = signal(false);\n  /** Eye toggle for the password field. */\n  protected readonly revealPassword = signal(false);
   protected readonly resending = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly needsConfirmation = signal(false);
