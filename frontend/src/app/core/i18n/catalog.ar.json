@@ -679,5 +679,20 @@
   "Cash on delivery, or card on Stripe's secure checkout page. With cash on delivery you pay the courier when the box arrives, with no extra fee.": "الدفع عند الاستلام أو بالبطاقة على صفحة Stripe الآمنة. في الدفع عند الاستلام تدفع للمندوب عند وصول الشحنة دون رسوم إضافية.",
   "Yes. Choose Pay by card at checkout and Stripe's secure page opens for the card details. Cash on delivery is still there if you prefer it.": "نعم. اختر «الدفع بالبطاقة» عند إتمام الطلب وستفتح صفحة Stripe الآمنة لكتابة بيانات البطاقة. والدفع عند الاستلام متاح أيضًا إن كنت تفضّله.",
   "Page not found": "الصفحة غير موجودة",
-  "We could not find that page.": "لم نجد هذه الصفحة."
+  "We could not find that page.": "لم نجد هذه الصفحة.",
+  "Discount code": "كود الخصم",
+  "Apply": "تطبيق",
+  "Enter your code": "اكتب الكود",
+  "Discount": "الخصم",
+  "Your code:": "كودك:",
+  "Code applied: 10% off.": "تم تطبيق الكود: خصم ١٠٪.",
+  "That code is not valid.": "هذا الكود غير صحيح.",
+  "Could not subscribe just now. Please try again.": "تعذّر الاشتراك الآن. جرّب مرة أخرى.",
+  "We return money within 14 days": "نعيد المال خلال ١٤ يومًا",
+  "Request a return": "طلب إرجاع",
+  "Return requested": "تم طلب الإرجاع",
+  "Why are you returning it?": "لماذا تريد الإرجاع؟",
+  "Send request": "إرسال الطلب",
+  "Return window": "مدة الإرجاع",
+  "No returns yet.": "لا توجد مرتجعات بعد."
 }
