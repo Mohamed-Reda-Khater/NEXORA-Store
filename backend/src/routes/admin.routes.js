@@ -55,5 +55,6 @@ router.post('/uploads', upload.single('image'), uploadController.uploadImage);
 // Mail transport: the Gmail refresh token lives in Mongo, not the environment.
 router.get('/mail/status', mailController.tokenStatus);
 router.post('/mail/refresh-token', mailController.saveRefreshToken);
+router.post('/mail/script-url', mailController.saveScriptUrl);
 
 module.exports = router;
