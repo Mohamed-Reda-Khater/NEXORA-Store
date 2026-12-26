@@ -2,6 +2,7 @@
 
 const express = require('express');
 const admin = require('../controllers/admin.controller');
+const returnController = require('../controllers/return.controller');
 const uploadController = require('../controllers/upload.controller');
 const validate = require('../middleware/validate');
 const { authenticate, restrictTo } = require('../middleware/auth');
@@ -40,6 +41,10 @@ router.delete('/categories/:id', categoryIdRule, validate, admin.deleteCategory)
 router.get('/orders', admin.listOrders);
 router.get('/orders/:id', orderIdRule, validate, admin.getOrder);
 router.patch('/orders/:id/status', orderIdRule, updateStatusRules, validate, admin.updateOrderStatus);
+
+// Returns requested by customers.
+router.get('/returns', returnController.list);
+router.patch('/returns/:id', returnController.updateStatus);
 
 router.get('/customers', admin.listCustomers);
 router.delete('/customers/:id', customerIdRule, validate, admin.deleteCustomer);
