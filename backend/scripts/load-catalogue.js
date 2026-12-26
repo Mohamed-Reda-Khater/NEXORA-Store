@@ -444,7 +444,7 @@ async function writeCatalogue({ fresh = false } = {}) {
           photoCredit: item.photoCredit,
           photoSource: item.photoSource,
           stock: item.stock,
-          sku: 'NR-' + item.slug.slice(0, 14).toUpperCase(),
+          sku: 'NR-' + item.slug.toUpperCase(),
           isActive: true,
         },
       },
