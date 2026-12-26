@@ -730,5 +730,7 @@
  "Keep it": "الاحتفاظ به",
  "This order is already paid, so it cannot be cancelled here. Ask support for a refund.": "هذا الطلب مدفوع بالفعل، لذلك لا يمكن إلغاؤه من هنا. اطلب من الدعم استرداد المبلغ.",
  "Delete \"{name}\"? This also removes its reviews.": "حذف \"{name}\"؟ سيؤدي هذا إلى حذف تقييماته أيضًا.",
- "Delete this product? This also removes its reviews.": "حذف هذا المنتج؟ سيؤدي هذا إلى حذف تقييماته أيضًا."
+ "Delete this product? This also removes its reviews.": "حذف هذا المنتج؟ سيؤدي هذا إلى حذف تقييماته أيضًا.",
+ "Show password": "إظهار كلمة المرور",
+ "Hide password": "إخفاء كلمة المرور"
 }
